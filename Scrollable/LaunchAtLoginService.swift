@@ -1,18 +1,25 @@
 import ServiceManagement
 
-@MainActor
-final class LaunchAtLoginService {
-    struct Status: Equatable {
-        let isEnabled: Bool
-        let requiresApproval: Bool
-    }
+struct LaunchAtLoginStatus: Equatable, Sendable {
+    let isEnabled: Bool
+    let requiresApproval: Bool
 
-    var status: Status {
-        let value = SMAppService.mainApp.status
-        return Status(
-            isEnabled: value == .enabled || value == .requiresApproval,
-            requiresApproval: value == .requiresApproval
-        )
+    static let disabled = LaunchAtLoginStatus(
+        isEnabled: false,
+        requiresApproval: false
+    )
+}
+
+@MainActor
+protocol LaunchAtLoginServicing: AnyObject {
+    var status: LaunchAtLoginStatus { get }
+    func setEnabled(_ enabled: Bool) throws
+}
+
+@MainActor
+final class LaunchAtLoginService: LaunchAtLoginServicing {
+    var status: LaunchAtLoginStatus {
+        Self.map(SMAppService.mainApp.status)
     }
 
     func setEnabled(_ enabled: Bool) throws {
@@ -21,5 +28,14 @@ final class LaunchAtLoginService {
         } else {
             try SMAppService.mainApp.unregister()
         }
+    }
+
+    nonisolated static func map(
+        _ value: SMAppService.Status
+    ) -> LaunchAtLoginStatus {
+        LaunchAtLoginStatus(
+            isEnabled: value == .enabled || value == .requiresApproval,
+            requiresApproval: value == .requiresApproval
+        )
     }
 }

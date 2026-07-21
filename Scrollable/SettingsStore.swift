@@ -67,8 +67,14 @@ struct SettingsSnapshot: Equatable, Sendable {
     )
 }
 
+protocol SettingsStoring: AnyObject {
+    func load() -> SettingsSnapshot
+    func save(_ snapshot: SettingsSnapshot)
+    func reset() -> SettingsSnapshot
+}
+
 /// Typed, local-only UserDefaults persistence with idempotent legacy migration.
-final class SettingsStore {
+final class SettingsStore: SettingsStoring {
     static let currentSchemaVersion = 2
 
     private enum Key {
@@ -219,5 +225,28 @@ final class SettingsStore {
 
     private func clamp(_ value: Double) -> Double {
         min(max(value, 0), 1)
+    }
+}
+
+/// Diagnostic-only store selected by --transient-settings. It allows UI and
+/// accessibility audits without reading or writing any preference domain.
+final class InMemorySettingsStore: SettingsStoring {
+    private var snapshot: SettingsSnapshot
+
+    init(snapshot: SettingsSnapshot = .defaults) {
+        self.snapshot = snapshot
+    }
+
+    func load() -> SettingsSnapshot {
+        snapshot
+    }
+
+    func save(_ snapshot: SettingsSnapshot) {
+        self.snapshot = snapshot
+    }
+
+    func reset() -> SettingsSnapshot {
+        snapshot = .defaults
+        return snapshot
     }
 }

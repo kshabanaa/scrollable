@@ -6,6 +6,12 @@ import SwiftUI
 final class AppModel: ObservableObject {
     static let shared = AppModel()
 
+    private final class SettingsWindowDelegate: NSObject, NSWindowDelegate {
+        func windowWillClose(_ notification: Notification) {
+            NSApplication.shared.setActivationPolicy(.accessory)
+        }
+    }
+
     enum RuntimeStatus: Equatable {
         case ready
         case disabled
@@ -49,21 +55,26 @@ final class AppModel: ObservableObject {
         "Requires a Force Touch trackpad. Unsupported Macs stay sound-only."
     }
 
-    private let settingsStore: SettingsStore
+    private let settingsStore: any SettingsStoring
     private let permissionCoordinator = PermissionCoordinator()
-    private let launchService = LaunchAtLoginService()
+    private let launchService: any LaunchAtLoginServicing
     private let monitor: ScrollMonitor
     private let soundEngine = AudioFeedbackEngine()
     private let hapticEngine = HapticFeedbackEngine()
+    private let settingsWindowDelegate = SettingsWindowDelegate()
     private var mainWindow: NSWindow?
     private var resumeTask: Task<Void, Never>?
     private var isLoadingSettings = true
 
     init(
-        settingsStore: SettingsStore = SettingsStore()
+        settingsStore: (any SettingsStoring)? = nil,
+        launchService: any LaunchAtLoginServicing = LaunchAtLoginService()
     ) {
-        self.settingsStore = settingsStore
-        let settings = settingsStore.load()
+        let resolvedSettingsStore = settingsStore ??
+            Self.makeDefaultSettingsStore()
+        self.settingsStore = resolvedSettingsStore
+        self.launchService = launchService
+        let settings = resolvedSettingsStore.load()
         isEnabled = settings.isEnabled
         feedbackMode = settings.feedbackMode
         volume = settings.volume
@@ -95,7 +106,12 @@ final class AppModel: ObservableObject {
         captureFrontmostApplication()
         reconcileRuntime()
         if !hasCompletedOnboarding {
-            showMainWindow()
+            // MenuBarExtra finishes attaching after the delegate launch
+            // callback on some macOS releases. Defer one run-loop turn so the
+            // first-run window is consistently created and focused.
+            DispatchQueue.main.async { [weak self] in
+                self?.showMainWindow()
+            }
         }
     }
 
@@ -112,15 +128,26 @@ final class AppModel: ObservableObject {
                 defer: false
             )
             window.title = "Scrollable"
+            window.setAccessibilityElement(true)
+            window.setAccessibilityRole(.window)
+            window.setAccessibilityTitle("Scrollable Settings")
             window.contentView = NSHostingView(rootView: rootView)
             window.center()
             window.isReleasedWhenClosed = false
             window.collectionBehavior = [.moveToActiveSpace, .participatesInCycle]
+            window.delegate = settingsWindowDelegate
             mainWindow = window
         }
-        NSApplication.shared.setActivationPolicy(.accessory)
-        mainWindow?.makeKeyAndOrderFront(nil)
-        NSApplication.shared.activate(ignoringOtherApps: true)
+        // Temporarily behave as a regular app while Settings is visible so a
+        // first-run window can become key even for an LSUIElement app. Closing
+        // the window returns Scrollable to accessory/menu-bar-only mode.
+        NSApplication.shared.setActivationPolicy(.regular)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            NSApplication.shared.unhide(nil)
+            self?.mainWindow?.orderFrontRegardless()
+            self?.mainWindow?.makeKey()
+            NSApplication.shared.activate(ignoringOtherApps: true)
+        }
     }
 
     func requestPermission() {
@@ -363,5 +390,12 @@ final class AppModel: ObservableObject {
         case "coregraphics": return .coreGraphics
         default: return nil
         }
+    }
+
+    private static func makeDefaultSettingsStore() -> any SettingsStoring {
+        if ProcessInfo.processInfo.arguments.contains("--transient-settings") {
+            return InMemorySettingsStore()
+        }
+        return SettingsStore()
     }
 }

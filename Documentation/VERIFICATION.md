@@ -32,8 +32,8 @@ products and machine-specific diagnostic output remain outside the repository.
 
 ## Final automated verification
 
-- XCTest: 14 tests executed with 0 failures, including both event-source
-  lifecycle checks.
+- XCTest: 17 tests executed with 0 failures, including both event-source
+  lifecycle checks and launch-at-login status/failure paths.
 - Debug: clean arm64 Swift 6 build succeeded with macOS 14 deployment target.
 - Release: optimized archive succeeded; packaged executable is thin arm64.
 - Bundle: com.shabana.Scrollable, version 1.0.0, LSUIElement enabled.
@@ -42,7 +42,7 @@ products and machine-specific diagnostic output remain outside the repository.
 - Signature: strict deep verification passed; local CodeDirectory flags are
   adhoc,runtime. TeamIdentifier is intentionally absent.
 - Package: dist/Scrollable-1.0.0.zip and SHA-256 file created; checksum
-  7882ad2e6d273fcff640b1a18bf606fa8f6953a22bcfb37043bbc2a33f499488.
+  145661a240952806d4ffcf3089c772c231279a5fc312ffee60f19ed29f8d3b31.
 - Gatekeeper: local package is correctly rejected because no Developer ID
   identity/notarization ticket is available.
 - Shipping executable: no HTTP(S) URL strings, no TCP/UDP sockets after launch,
@@ -54,6 +54,20 @@ products and machine-specific diagnostic output remain outside the repository.
   acceptance rather than acoustic onset.
 - Xcode static analysis: succeeded. Reported warnings are limited to Xcode's
   signed XCTest injection libraries and empty App Intents metadata.
+- Launch at Login: `SMAppService.Status` mapping, the approval-required state,
+  and registration-failure messaging passed injected tests without changing
+  the host's Login Items.
+- Accessibility structure: a public-API AX audit exposed 212 onboarding nodes
+  and 257 Settings nodes, activated **Not Now** through `AXPress`, found all
+  required controls/text, and confirmed labels and actions for 18 interactive
+  controls. The run used the preference-free `--transient-settings` mode.
+- Mixed-scroll stress: the production input normalizer and detent scheduler ran
+  for 1,800 seconds at up to 240 synthetic events/second across trackpad,
+  mouse, momentum, direction reversal, horizontal-ignore, and gesture-end
+  cases. It processed 341,604 events and 37,737 bounded emissions; post-warm-up
+  RSS varied by 458,752 bytes against a 4 MiB failure limit, with no increasing
+  trend. Audio-device and haptic hardware testing remains a separate manual
+  gate.
 
 ## Unverified external/manual gates
 
@@ -63,8 +77,9 @@ products and machine-specific diagnostic output remain outside the repository.
 - Force Touch, mouse, high-resolution wheel, external Magic Trackpad, multiple
   displays, and macOS 14/15 hardware
 - Built-in/headphone/Bluetooth comfort and acoustic-onset testing
-- Thirty-minute stress, sleep/wake, logout/login, and energy profiling
-- Live VoiceOver/keyboard/appearance QA (the UI capture service failed)
+- Sleep/wake, logout/login, and active energy profiling
+- Live VoiceOver/keyboard/appearance QA (automated AX structure and activation
+  pass, but assistive-technology and appearance checks remain manual)
 - Developer ID signing, Apple notarization, stapling, and clean-Mac Gatekeeper
 
 The clean-user and hardening checklists define the evidence required before

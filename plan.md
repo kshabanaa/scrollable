@@ -1,6 +1,6 @@
 # Scrollable — macOS scroll-feedback app plan
 
-**Status:** Ready to implement  
+**Status:** Release candidate; external verification pending
 **Prepared:** July 21, 2026  
 **Primary target:** Apple Silicon (M1 or newer), macOS 14 Sonoma or newer
 
@@ -405,7 +405,7 @@ Expected outcome from the existing prototype:
 - [x] Simplify the menu-bar panel around the MVP controls.
 - [x] Build first-run permission education and recovery.
 - [x] Add local typed settings and migration/versioning.
-- [ ] Verify launch-at-login status and failure messaging.
+- [x] Verify launch-at-login status and failure messaging.
 - [x] Add temporary pause controls.
 - [x] Add keyboard navigation and VoiceOver labels.
 - [x] Add a safe reset-to-defaults action.
@@ -424,7 +424,7 @@ Expected outcome from the existing prototype:
 - [x] Convert pure executable checks into an XCTest target.
 - [x] Add tests for settings migrations and permission-state transitions.
 - [x] Add a manual clean-user permission script/checklist.
-- [ ] Stress-test 30 minutes of mixed scrolling with no increasing memory use.
+- [x] Stress-test 30 minutes of mixed scrolling with no increasing memory use.
 - [ ] Test sleep/wake, logout/login, audio-device changes, and app relaunch.
 - [ ] Verify event-tap recovery after timeout or user-input disablement.
 - [ ] Measure idle and active CPU, memory, and energy impact.
@@ -521,7 +521,7 @@ Recommended defaults unless product goals change:
 
 | Decision | Default |
 |---|---|
-| Product name | Scrollable (working name) |
+| Product name | Scrollable |
 | Hardware target | M1-or-newer Mac, Force Touch optional |
 | Minimum OS | macOS 14 if the restored code passes; otherwise macOS 15 |
 | Frameworks | SwiftUI + AppKit/Core Graphics/AVFoundation |
