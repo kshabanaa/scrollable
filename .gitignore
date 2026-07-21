@@ -1,0 +1,35 @@
+# Xcode and Swift build products
+build/
+DerivedData/
+.build/
+*.xcarchive
+*.dSYM
+*.dSYM.zip
+
+# Per-user Xcode state
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Signing and provisioning material
+build/Signing/
+Signing/
+*.cer
+*.p12
+*.p8
+*.mobileprovision
+*.provisionprofile
+*.key
+*.pem
+
+# macOS and editor state
+.DS_Store
+*.swp
+*~
+
+# Local diagnostics and packaged outputs
+Diagnostics/*.json
+dist/
+*.dmg
+*.zip
