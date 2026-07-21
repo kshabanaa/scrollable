@@ -2,14 +2,20 @@ import AppKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var wakeObserver: NSObjectProtocol?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
-        AppModel.shared.reconcileRuntime()
-        // SwiftUI's menu-bar scene is not fully attached at the first delegate
-        // callback on every macOS release. Present on the next run-loop turn so
-        // a normal Finder/Xcode launch always opens a visible settings window.
-        DispatchQueue.main.async {
-            AppModel.shared.showMainWindow()
+        NSApplication.shared.setActivationPolicy(.accessory)
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                AppModel.shared.handleSystemWake()
+            }
         }
+        AppModel.shared.applicationDidFinishLaunching()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {

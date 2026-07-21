@@ -5,24 +5,45 @@
 	objectVersion = 56;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		B70000000000000000000001 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = A70000000000000000000001 /* Project object */; proxyType = 1; remoteGlobalIDString = A50000000000000000000001; remoteInfo = Scrollable; };
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXBuildFile section */
 		A10000000000000000000001 /* ScrollableApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* ScrollableApp.swift */; };
 		A10000000000000000000002 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* AppModel.swift */; };
 		A10000000000000000000003 /* ScrollMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* ScrollMonitor.swift */; };
-		A10000000000000000000004 /* TickSoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* TickSoundEngine.swift */; };
+		A10000000000000000000004 /* AudioFeedbackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* AudioFeedbackEngine.swift */; };
 		A10000000000000000000005 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* MenuBarContent.swift */; };
 		A10000000000000000000006 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* SettingsView.swift */; };
 		A10000000000000000000007 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* AppDelegate.swift */; };
 		A10000000000000000000008 /* ScrollTargetDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* ScrollTargetDetector.swift */; };
 		A10000000000000000000010 /* ScrollCadence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* ScrollCadence.swift */; };
 		A10000000000000000000011 /* TemporalMotionTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* TemporalMotionTracker.swift */; };
+		A10000000000000000000012 /* ScrollEventSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* ScrollEventSource.swift */; };
+		A10000000000000000000013 /* CGEventTapSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* CGEventTapSource.swift */; };
+		A10000000000000000000014 /* NSEventSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* NSEventSource.swift */; };
+		A10000000000000000000015 /* PermissionCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* PermissionCoordinator.swift */; };
+		A10000000000000000000016 /* InputNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* InputNormalizer.swift */; };
+		A10000000000000000000017 /* DetentScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* DetentScheduler.swift */; };
+		A10000000000000000000018 /* HapticFeedbackEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* HapticFeedbackEngine.swift */; };
+		A10000000000000000000019 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* SettingsStore.swift */; };
+		A10000000000000000000020 /* LaunchAtLoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* LaunchAtLoginService.swift */; };
+		A10000000000000000000021 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* Sounds */; };
+		A10000000000000000000022 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* AppIcon.icns */; };
+		B10000000000000000000001 /* InputNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* InputNormalizerTests.swift */; };
+		B10000000000000000000002 /* DetentSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* DetentSchedulerTests.swift */; };
+		B10000000000000000000003 /* SettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* SettingsStoreTests.swift */; };
+		B10000000000000000000004 /* PermissionCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* PermissionCoordinatorTests.swift */; };
+		B10000000000000000000005 /* TemporalMotionTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* TemporalMotionTrackerTests.swift */; };
+		B10000000000000000000006 /* EventSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* EventSourceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* ScrollableApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollableApp.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* ScrollMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollMonitor.swift; sourceTree = "<group>"; };
-		A20000000000000000000004 /* TickSoundEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TickSoundEngine.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* AudioFeedbackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioFeedbackEngine.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -31,45 +52,74 @@
 		A20000000000000000000010 /* ScrollTargetDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTargetDetector.swift; sourceTree = "<group>"; };
 		A20000000000000000000012 /* ScrollCadence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollCadence.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* TemporalMotionTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporalMotionTracker.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* ScrollEventSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollEventSource.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* CGEventTapSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CGEventTapSource.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* NSEventSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSEventSource.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* PermissionCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionCoordinator.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* InputNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputNormalizer.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* DetentScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetentScheduler.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* HapticFeedbackEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticFeedbackEngine.swift; sourceTree = "<group>"; };
+		A20000000000000000000021 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		A20000000000000000000022 /* LaunchAtLoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginService.swift; sourceTree = "<group>"; };
+		A20000000000000000000023 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Sounds; sourceTree = "<group>"; };
+		A20000000000000000000024 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
+		B20000000000000000000001 /* InputNormalizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputNormalizerTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* DetentSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetentSchedulerTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* SettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* PermissionCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionCoordinatorTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* TemporalMotionTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemporalMotionTrackerTests.swift; sourceTree = "<group>"; };
+		B20000000000000000000006 /* ScrollableTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScrollableTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000007 /* EventSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventSourceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		B30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A40000000000000000000001 = {isa = PBXGroup; children = (A40000000000000000000002 /* Scrollable */, A40000000000000000000003 /* Products */); sourceTree = "<group>"; };
-		A40000000000000000000002 /* Scrollable */ = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000009, A20000000000000000000002, A20000000000000000000012, A20000000000000000000013, A20000000000000000000003, A20000000000000000000010, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007); path = Scrollable; sourceTree = "<group>"; };
-		A40000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000008 /* Scrollable.app */); name = Products; sourceTree = "<group>"; };
+		A40000000000000000000001 = {isa = PBXGroup; children = (A40000000000000000000002 /* Scrollable */, B40000000000000000000001 /* ScrollableTests */, A40000000000000000000003 /* Products */); sourceTree = "<group>"; };
+		A40000000000000000000002 /* Scrollable */ = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000009, A20000000000000000000002, A20000000000000000000021, A20000000000000000000022, A20000000000000000000014, A20000000000000000000015, A20000000000000000000016, A20000000000000000000017, A20000000000000000000018, A20000000000000000000019, A20000000000000000000020, A20000000000000000000012, A20000000000000000000013, A20000000000000000000003, A20000000000000000000010, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000023, A20000000000000000000024); path = Scrollable; sourceTree = "<group>"; };
+		A40000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000008 /* Scrollable.app */, B20000000000000000000006 /* ScrollableTests.xctest */); name = Products; sourceTree = "<group>"; };
+		B40000000000000000000001 /* ScrollableTests */ = {isa = PBXGroup; children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, B20000000000000000000005, B20000000000000000000007); path = ScrollableTests; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
 		A50000000000000000000001 /* Scrollable */ = {isa = PBXNativeTarget; buildConfigurationList = A90000000000000000000002 /* Build configuration list for PBXNativeTarget */; buildPhases = (A60000000000000000000001 /* Sources */, A30000000000000000000001 /* Frameworks */, A60000000000000000000002 /* Resources */); buildRules = (); dependencies = (); name = Scrollable; productName = Scrollable; productReference = A20000000000000000000008 /* Scrollable.app */; productType = "com.apple.product-type.application"; };
+		B50000000000000000000001 /* ScrollableTests */ = {isa = PBXNativeTarget; buildConfigurationList = B90000000000000000000001 /* Build configuration list for PBXNativeTarget "ScrollableTests" */; buildPhases = (B60000000000000000000001 /* Sources */, B30000000000000000000001 /* Frameworks */); buildRules = (); dependencies = (BA0000000000000000000001 /* PBXTargetDependency */); name = ScrollableTests; productName = ScrollableTests; productReference = B20000000000000000000006 /* ScrollableTests.xctest */; productType = "com.apple.product-type.bundle.unit-test"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		A70000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = {A50000000000000000000001 = {CreatedOnToolsVersion = 16.0; };};}; buildConfigurationList = A90000000000000000000001 /* Build configuration list for PBXProject */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A40000000000000000000001; productRefGroup = A40000000000000000000003 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (A50000000000000000000001 /* Scrollable */); };
+		A70000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = {A50000000000000000000001 = {CreatedOnToolsVersion = 16.0; }; B50000000000000000000001 = {CreatedOnToolsVersion = 26.0; TestTargetID = A50000000000000000000001; };};}; buildConfigurationList = A90000000000000000000001 /* Build configuration list for PBXProject */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A40000000000000000000001; productRefGroup = A40000000000000000000003 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (A50000000000000000000001 /* Scrollable */, B50000000000000000000001 /* ScrollableTests */); };
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A60000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000021 /* Sounds in Resources */, A10000000000000000000022 /* AppIcon.icns in Resources */); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000007, A10000000000000000000002, A10000000000000000000010, A10000000000000000000011, A10000000000000000000003, A10000000000000000000008, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000007, A10000000000000000000002, A10000000000000000000019, A10000000000000000000020, A10000000000000000000012, A10000000000000000000013, A10000000000000000000014, A10000000000000000000015, A10000000000000000000016, A10000000000000000000017, A10000000000000000000018, A10000000000000000000010, A10000000000000000000011, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+		B60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B10000000000000000000001, B10000000000000000000002, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
 		A80000000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = macosx; SWIFT_VERSION = 6.0;}; name = Debug; };
 		A80000000000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; ONLY_ACTIVE_ARCH = NO; SDKROOT = macosx; SWIFT_VERSION = 6.0;}; name = Release; };
-		A80000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ARCHS = arm64; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Scrollable/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.scrollable.Scrollable; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = macosx; SUPPORTS_MACCATALYST = NO; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; VALIDATE_PRODUCT = YES;}; name = Debug; };
-		A80000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ARCHS = arm64; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Scrollable/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = app.scrollable.Scrollable; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = macosx; SUPPORTS_MACCATALYST = NO; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; VALIDATE_PRODUCT = YES;}; name = Release; };
+		A80000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ARCHS = arm64; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; ENABLE_TESTABILITY = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Scrollable/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); MARKETING_VERSION = 1.0.0; PRODUCT_BUNDLE_IDENTIFIER = com.shabana.Scrollable; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = macosx; SUPPORTS_MACCATALYST = NO; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; VALIDATE_PRODUCT = YES;}; name = Debug; };
+		A80000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ARCHS = arm64; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Scrollable/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); MARKETING_VERSION = 1.0.0; PRODUCT_BUNDLE_IDENTIFIER = com.shabana.Scrollable; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = macosx; SUPPORTS_MACCATALYST = NO; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; VALIDATE_PRODUCT = YES;}; name = Release; };
+		B80000000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ARCHS = arm64; BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; GENERATE_INFOPLIST_FILE = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = com.shabana.ScrollableTests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Scrollable.app/Contents/MacOS/Scrollable";}; name = Debug; };
+		B80000000000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ARCHS = arm64; BUNDLE_LOADER = "$(TEST_HOST)"; CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; GENERATE_INFOPLIST_FILE = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = com.shabana.ScrollableTests; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Scrollable.app/Contents/MacOS/Scrollable";}; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
 		A90000000000000000000001 /* Build configuration list for PBXProject */ = {isa = XCConfigurationList; buildConfigurations = (A80000000000000000000001 /* Debug */, A80000000000000000000002 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A90000000000000000000002 /* Build configuration list for PBXNativeTarget */ = {isa = XCConfigurationList; buildConfigurations = (A80000000000000000000003 /* Debug */, A80000000000000000000004 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		B90000000000000000000001 /* Build configuration list for PBXNativeTarget "ScrollableTests" */ = {isa = XCConfigurationList; buildConfigurations = (B80000000000000000000001 /* Debug */, B80000000000000000000002 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
+
+/* Begin PBXTargetDependency section */
+		BA0000000000000000000001 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A50000000000000000000001 /* Scrollable */; targetProxy = B70000000000000000000001 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
 	};
 	rootObject = A70000000000000000000001 /* Project object */;
 }

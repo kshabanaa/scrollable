@@ -33,3 +33,6 @@ Diagnostics/*.json
 dist/
 *.dmg
 *.zip
+
+# Regenerable intermediate iconset (the final ICNS is source-controlled)
+Scrollable/Resources/AppIcon.iconset/

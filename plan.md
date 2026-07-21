@@ -111,14 +111,14 @@ The archived prototype is useful, but it is not a clean release source tree.
 
 ### Restore
 
-- [ ] Copy `Scrollable/`, `Scrollable.xcodeproj/`, `Tools/`, and relevant docs
+- [x] Copy `Scrollable/`, `Scrollable.xcodeproj/`, `Tools/`, and relevant docs
   from `../scrollable_archive` into this active folder.
-- [ ] Copy only audio whose origin and license are documented.
-- [ ] Preserve the archive unchanged as a recovery snapshot.
-- [ ] Initialize Git before making behavioral changes.
-- [ ] Add a macOS/Xcode `.gitignore` covering DerivedData, archives, local build
+- [x] Copy only audio whose origin and license are documented.
+- [x] Preserve the archive unchanged as a recovery snapshot.
+- [x] Initialize Git before making behavioral changes.
+- [x] Add a macOS/Xcode `.gitignore` covering DerivedData, archives, local build
   products, user schemes, signing material, and `.DS_Store`.
-- [ ] Confirm no secrets, certificates, private keys, absolute user paths, or
+- [x] Confirm no secrets, certificates, private keys, absolute user paths, or
   old signing configuration enter source control.
 
 ### Do not restore
@@ -131,14 +131,14 @@ The archived prototype is useful, but it is not a clean release source tree.
 
 ### Baseline cleanup
 
-- [ ] Replace `com.local.Scrollable` with a stable owned bundle identifier.
+- [x] Replace `com.local.Scrollable` with a stable owned bundle identifier.
 - [ ] Configure automatic Apple Development signing for development, or create
   a new stable local identity for personal builds.
-- [ ] Keep the hardened runtime enabled.
-- [ ] Rebuild with the installed full Xcode application, not Command Line Tools
+- [x] Keep the hardened runtime enabled.
+- [x] Rebuild with the installed full Xcode application, not Command Line Tools
   alone.
-- [ ] Run the existing cadence, target-decision, and motion-tracker tests.
-- [ ] Record a baseline for CPU, memory, audio latency, and permission behavior.
+- [x] Run the existing cadence, target-decision, and motion-tracker tests.
+- [x] Record a baseline for CPU, memory, audio latency, and permission behavior.
 
 ## 5. Recommended technical architecture
 
@@ -373,57 +373,57 @@ Expected outcome from the existing prototype:
 
 ### Phase 0 — Safe restoration
 
-- [ ] Restore only clean source/test/project files.
-- [ ] Create Git history and a baseline tag.
-- [ ] Fix Xcode selection and signing configuration.
-- [ ] Build an arm64 Debug and Release app.
-- [ ] Run current pure Swift tests.
-- [ ] Document any behavior that differs from the archived installed build.
+- [x] Restore only clean source/test/project files.
+- [x] Create Git history and a baseline tag.
+- [x] Fix Xcode selection and signing configuration.
+- [x] Build an arm64 Debug and Release app.
+- [x] Run current pure Swift tests.
+- [x] Document any behavior that differs from the archived installed build.
 
 ### Phase 1 — Feasibility and permission proof
 
-- [ ] Add the `ScrollEventSource` protocol.
-- [ ] Wrap the existing `CGEventTap` implementation.
-- [ ] Build a minimal `NSEvent` alternative.
+- [x] Add the `ScrollEventSource` protocol.
+- [x] Wrap the existing `CGEventTap` implementation.
+- [x] Build a minimal `NSEvent` alternative.
 - [ ] Test both from a fresh macOS account with permissions initially absent.
 - [ ] Test grant, deny, revoke, re-grant, app update, and app relocation.
 - [ ] Select the single-permission release path and document the evidence.
-- [ ] Confirm all monitoring is listen-only.
+- [x] Confirm all monitoring is listen-only.
 
 ### Phase 2 — Feedback engine
 
-- [ ] Separate device normalization from cadence scheduling.
-- [ ] Add explicit direction, gesture, and momentum handling.
-- [ ] Add separate mouse and trackpad defaults.
-- [ ] Add independent audio/haptic rate caps and burst budgets.
-- [ ] Keep feedback callbacks nonblocking.
-- [ ] Add haptic-only mode and unsupported-device fallback.
-- [ ] Add deterministic unit tests for every cadence edge case.
+- [x] Separate device normalization from cadence scheduling.
+- [x] Add explicit direction, gesture, and momentum handling.
+- [x] Add separate mouse and trackpad defaults.
+- [x] Add independent audio/haptic rate caps and burst budgets.
+- [x] Keep feedback callbacks nonblocking.
+- [x] Add haptic-only mode and unsupported-device fallback.
+- [x] Add deterministic unit tests for every cadence edge case.
 
 ### Phase 3 — UX and preferences
 
-- [ ] Simplify the menu-bar panel around the MVP controls.
-- [ ] Build first-run permission education and recovery.
-- [ ] Add local typed settings and migration/versioning.
+- [x] Simplify the menu-bar panel around the MVP controls.
+- [x] Build first-run permission education and recovery.
+- [x] Add local typed settings and migration/versioning.
 - [ ] Verify launch-at-login status and failure messaging.
-- [ ] Add temporary pause controls.
-- [ ] Add keyboard navigation and VoiceOver labels.
-- [ ] Add a safe reset-to-defaults action.
+- [x] Add temporary pause controls.
+- [x] Add keyboard navigation and VoiceOver labels.
+- [x] Add a safe reset-to-defaults action.
 
 ### Phase 4 — Audio quality
 
-- [ ] Confirm provenance of the archived custom WAV.
-- [ ] Replace system sound references with original bundled sounds.
-- [ ] Trim, normalize, and loudness-match every transient.
-- [ ] Produce controlled variations to reduce machine-gun repetition.
+- [x] Confirm provenance of the archived custom WAV.
+- [x] Replace system sound references with original bundled sounds.
+- [x] Trim, normalize, and loudness-match every transient.
+- [x] Produce controlled variations to reduce machine-gun repetition.
 - [ ] Test built-in speakers, headphones, Bluetooth audio, and mute.
-- [ ] Profile the player pool; migrate engines only if measurements justify it.
+- [x] Profile the player pool; migrate engines only if measurements justify it.
 
 ### Phase 5 — Hardening
 
-- [ ] Convert pure executable checks into an XCTest target.
-- [ ] Add tests for settings migrations and permission-state transitions.
-- [ ] Add a manual clean-user permission script/checklist.
+- [x] Convert pure executable checks into an XCTest target.
+- [x] Add tests for settings migrations and permission-state transitions.
+- [x] Add a manual clean-user permission script/checklist.
 - [ ] Stress-test 30 minutes of mixed scrolling with no increasing memory use.
 - [ ] Test sleep/wake, logout/login, audio-device changes, and app relaunch.
 - [ ] Verify event-tap recovery after timeout or user-input disablement.
@@ -432,12 +432,12 @@ Expected outcome from the existing prototype:
 
 ### Phase 6 — Release
 
-- [ ] Finalize the Scrollable name, icon, and bundle identifier.
-- [ ] Produce the privacy policy and permission explanation.
+- [x] Finalize the Scrollable name, icon, and bundle identifier.
+- [x] Produce the privacy policy and permission explanation.
 - [ ] Archive, sign, notarize, staple, and verify the app.
 - [ ] Build a DMG/ZIP and test Gatekeeper on a clean Mac user or second Mac.
-- [ ] Publish release notes, checksum, install, update, and uninstall steps.
-- [ ] Keep release certificates and update keys outside the repository.
+- [x] Publish release notes, checksum, install, update, and uninstall steps.
+- [x] Keep release certificates and update keys outside the repository.
 
 ## 11. Test matrix
 
@@ -549,4 +549,3 @@ noticeable lag, instability, excessive resource use, or hidden data collection.
 - [Apple: SwiftUI MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra)
 - [Purrl: MIT-licensed Swift reference implementation](https://github.com/rbc33/Purrl)
 - [Sparkle documentation](https://sparkle-project.org/documentation/)
-
