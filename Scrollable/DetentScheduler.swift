@@ -69,14 +69,17 @@ struct DetentScheduler {
         var emissions: [FeedbackEmission] = []
         var candidates = 0
         while accumulatedDistance >= threshold && candidates < budget {
-            accumulatedDistance -= threshold
-            candidates += 1
-
             let audioAllowed = audioEnabled &&
                 event.timestamp - lastAudioTime >= configuration.audioMinimumInterval
             let hapticAllowed = hapticsEnabled &&
                 event.timestamp - lastHapticTime >= configuration.hapticMinimumInterval
-            guard audioAllowed || hapticAllowed else { continue }
+            // Keep one detent pending while both outputs are rate-limited.
+            // Consuming it here can starve a fast gesture when subsequent
+            // high-speed deltas are small or begin decaying into momentum.
+            guard audioAllowed || hapticAllowed else { break }
+
+            accumulatedDistance -= threshold
+            candidates += 1
 
             if audioAllowed { lastAudioTime = event.timestamp }
             if hapticAllowed { lastHapticTime = event.timestamp }
@@ -88,9 +91,11 @@ struct DetentScheduler {
             ))
         }
 
-        // Drop excess work instead of queuing a future burst.
+        // Drop excess work instead of queuing a future burst, but retain one
+        // ready detent so sustained fast scrolling resumes exactly when the
+        // independent output rate caps allow it.
         if accumulatedDistance >= threshold {
-            accumulatedDistance.formTruncatingRemainder(dividingBy: threshold)
+            accumulatedDistance = threshold
         }
         return emissions
     }

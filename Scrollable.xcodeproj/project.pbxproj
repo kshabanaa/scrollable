@@ -30,7 +30,8 @@
 		A10000000000000000000019 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* SettingsStore.swift */; };
 		A10000000000000000000020 /* LaunchAtLoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* LaunchAtLoginService.swift */; };
 		A10000000000000000000021 /* Sounds in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* Sounds */; };
-		A10000000000000000000022 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* AppIcon.icns */; };
+		E10000000000000000000001 /* AppIcon-v4.icns in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000001 /* AppIcon-v4.icns */; };
+		F10000000000000000000001 /* MenuBarIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* MenuBarIcon.png */; };
 		B10000000000000000000001 /* InputNormalizerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* InputNormalizerTests.swift */; };
 		B10000000000000000000002 /* DetentSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* DetentSchedulerTests.swift */; };
 		B10000000000000000000003 /* SettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* SettingsStoreTests.swift */; };
@@ -38,6 +39,7 @@
 		B10000000000000000000005 /* TemporalMotionTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* TemporalMotionTrackerTests.swift */; };
 		B10000000000000000000006 /* EventSourceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* EventSourceTests.swift */; };
 		B10000000000000000000007 /* LaunchAtLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008 /* LaunchAtLoginTests.swift */; };
+		D10000000000000000000001 /* ScrollTargetDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000001 /* ScrollTargetDetectorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -64,6 +66,10 @@
 		A20000000000000000000022 /* LaunchAtLoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginService.swift; sourceTree = "<group>"; };
 		A20000000000000000000023 /* Sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Resources/Sounds; sourceTree = "<group>"; };
 		A20000000000000000000024 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
+		A20000000000000000000025 /* AppIcon-v2.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "Resources/AppIcon-v2.icns"; sourceTree = "<group>"; };
+		C20000000000000000000001 /* AppIcon-v3.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "Resources/AppIcon-v3.icns"; sourceTree = "<group>"; };
+		E20000000000000000000001 /* AppIcon-v4.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "Resources/AppIcon-v4.icns"; sourceTree = "<group>"; };
+		F20000000000000000000001 /* MenuBarIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Resources/MenuBarIcon.png; sourceTree = "<group>"; };
 		B20000000000000000000001 /* InputNormalizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputNormalizerTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000002 /* DetentSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetentSchedulerTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000003 /* SettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStoreTests.swift; sourceTree = "<group>"; };
@@ -72,6 +78,7 @@
 		B20000000000000000000006 /* ScrollableTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ScrollableTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B20000000000000000000007 /* EventSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventSourceTests.swift; sourceTree = "<group>"; };
 		B20000000000000000000008 /* LaunchAtLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginTests.swift; sourceTree = "<group>"; };
+		D20000000000000000000001 /* ScrollTargetDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollTargetDetectorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,9 +88,9 @@
 
 /* Begin PBXGroup section */
 		A40000000000000000000001 = {isa = PBXGroup; children = (A40000000000000000000002 /* Scrollable */, B40000000000000000000001 /* ScrollableTests */, A40000000000000000000003 /* Products */); sourceTree = "<group>"; };
-		A40000000000000000000002 /* Scrollable */ = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000009, A20000000000000000000002, A20000000000000000000021, A20000000000000000000022, A20000000000000000000014, A20000000000000000000015, A20000000000000000000016, A20000000000000000000017, A20000000000000000000018, A20000000000000000000019, A20000000000000000000020, A20000000000000000000012, A20000000000000000000013, A20000000000000000000003, A20000000000000000000010, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000023, A20000000000000000000024); path = Scrollable; sourceTree = "<group>"; };
+		A40000000000000000000002 /* Scrollable */ = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000009, A20000000000000000000002, A20000000000000000000021, A20000000000000000000022, A20000000000000000000014, A20000000000000000000015, A20000000000000000000016, A20000000000000000000017, A20000000000000000000018, A20000000000000000000019, A20000000000000000000020, A20000000000000000000012, A20000000000000000000013, A20000000000000000000003, A20000000000000000000010, A20000000000000000000004, A20000000000000000000005, A20000000000000000000006, A20000000000000000000007, A20000000000000000000023, A20000000000000000000024, A20000000000000000000025, C20000000000000000000001, E20000000000000000000001, F20000000000000000000001); path = Scrollable; sourceTree = "<group>"; };
 		A40000000000000000000003 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000008 /* Scrollable.app */, B20000000000000000000006 /* ScrollableTests.xctest */); name = Products; sourceTree = "<group>"; };
-		B40000000000000000000001 /* ScrollableTests */ = {isa = PBXGroup; children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, B20000000000000000000005, B20000000000000000000007, B20000000000000000000008); path = ScrollableTests; sourceTree = "<group>"; };
+		B40000000000000000000001 /* ScrollableTests */ = {isa = PBXGroup; children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, B20000000000000000000005, B20000000000000000000007, B20000000000000000000008, D20000000000000000000001); path = ScrollableTests; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -96,12 +103,12 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A60000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000021 /* Sounds in Resources */, A10000000000000000000022 /* AppIcon.icns in Resources */); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000021 /* Sounds in Resources */, E10000000000000000000001 /* AppIcon-v4.icns in Resources */, F10000000000000000000001 /* MenuBarIcon.png in Resources */); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000007, A10000000000000000000002, A10000000000000000000019, A10000000000000000000020, A10000000000000000000012, A10000000000000000000013, A10000000000000000000014, A10000000000000000000015, A10000000000000000000016, A10000000000000000000017, A10000000000000000000018, A10000000000000000000010, A10000000000000000000011, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
-		B60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B10000000000000000000001, B10000000000000000000002, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, B10000000000000000000007); runOnlyForDeploymentPostprocessing = 0; };
+		A60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000007, A10000000000000000000002, A10000000000000000000019, A10000000000000000000020, A10000000000000000000012, A10000000000000000000013, A10000000000000000000014, A10000000000000000000015, A10000000000000000000016, A10000000000000000000017, A10000000000000000000018, A10000000000000000000008, A10000000000000000000010, A10000000000000000000011, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006); runOnlyForDeploymentPostprocessing = 0; };
+		B60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B10000000000000000000001, B10000000000000000000002, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, B10000000000000000000007, D10000000000000000000001); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */

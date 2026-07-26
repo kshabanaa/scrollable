@@ -60,6 +60,7 @@ func rawEvent(index: Int, timestamp: TimeInterval) -> RawScrollEvent {
         verticalDelta: vertical,
         pointVerticalDelta: isMouse ? 0 : vertical,
         lineVerticalDelta: isMouse ? direction : 0,
+        location: .zero,
         isContinuous: !isMouse,
         gesturePhase: endsGesture ? .ended : .changed,
         momentumPhase: isMomentum

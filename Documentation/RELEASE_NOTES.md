@@ -5,7 +5,9 @@
 - Sound + Haptics, Sound Only, and Haptics Only modes
 - Separate trackpad/mouse cadence, velocity adaptation, momentum burst limits,
   and independent audio/haptic rate caps
-- First-run single-permission education and recovery
+- Static-area and reached-boundary filtering using privacy-limited Accessibility
+  metadata
+- First-run Input Monitoring and Accessibility education and recovery
 - Temporary pause, per-app exclusions, Launch at Login, and safe reset
 - Menu-bar-only native SwiftUI/AppKit interface with keyboard and VoiceOver
   labels

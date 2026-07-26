@@ -22,6 +22,30 @@ enum SoundProfile: String, CaseIterable, Codable, Identifiable, Sendable {
         case .orbit: "Orbit"
         }
     }
+
+    var subtitle: String {
+        switch self {
+        case .linen: "Soft and understated"
+        case .timber: "Warm wooden ticks"
+        case .glass: "Light crystalline taps"
+        case .relay: "Precise mechanical clicks"
+        case .pebble: "Rounded natural knocks"
+        case .paper: "Dry folded-paper flicks"
+        case .orbit: "Minimal digital pulses"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .linen: "circle.dotted"
+        case .timber: "tree"
+        case .glass: "diamond"
+        case .relay: "switch.2"
+        case .pebble: "circle.hexagongrid"
+        case .paper: "doc"
+        case .orbit: "circle.hexagonpath"
+        }
+    }
 }
 
 enum FeedbackMode: String, CaseIterable, Codable, Identifiable, Sendable {
@@ -181,33 +205,40 @@ final class SettingsStore: SettingsStoring {
                     defaults.bool(forKey: Key.legacyEnabled),
                     forKey: Key.enabled
                 )
-                defaults.set(
-                    defaults.bool(forKey: Key.legacyHaptics)
-                        ? FeedbackMode.soundAndHaptics.rawValue
-                        : FeedbackMode.soundOnly.rawValue,
-                    forKey: Key.feedbackMode
-                )
-                defaults.set(
-                    defaults.double(forKey: Key.legacyVolume),
-                    forKey: Key.volume
-                )
-                defaults.set(
-                    defaults.double(forKey: Key.legacyDensity),
-                    forKey: Key.density
-                )
+                if defaults.object(forKey: Key.legacyHaptics) != nil {
+                    defaults.set(
+                        defaults.bool(forKey: Key.legacyHaptics)
+                            ? FeedbackMode.soundAndHaptics.rawValue
+                            : FeedbackMode.soundOnly.rawValue,
+                        forKey: Key.feedbackMode
+                    )
+                }
+                if defaults.object(forKey: Key.legacyVolume) != nil {
+                    defaults.set(
+                        defaults.double(forKey: Key.legacyVolume),
+                        forKey: Key.volume
+                    )
+                }
+                if defaults.object(forKey: Key.legacyDensity) != nil {
+                    defaults.set(
+                        defaults.double(forKey: Key.legacyDensity),
+                        forKey: Key.density
+                    )
+                }
                 defaults.set(true, forKey: Key.onboarding)
             }
-            let legacySound = defaults.string(forKey: Key.legacySound)
-            let mappedSound: SoundProfile
-            switch legacySound {
-            case "mechanical": mappedSound = .relay
-            case "glass": mappedSound = .glass
-            case "wooden": mappedSound = .timber
-            case "bubble": mappedSound = .pebble
-            case "digital": mappedSound = .orbit
-            default: mappedSound = .linen
+            if let legacySound = defaults.string(forKey: Key.legacySound) {
+                let mappedSound: SoundProfile
+                switch legacySound {
+                case "mechanical": mappedSound = .relay
+                case "glass": mappedSound = .glass
+                case "wooden": mappedSound = .timber
+                case "bubble": mappedSound = .pebble
+                case "digital": mappedSound = .orbit
+                default: mappedSound = .linen
+                }
+                defaults.set(mappedSound.rawValue, forKey: Key.sound)
             }
-            defaults.set(mappedSound.rawValue, forKey: Key.sound)
         }
 
         if defaults.object(forKey: Key.eventSource) == nil {

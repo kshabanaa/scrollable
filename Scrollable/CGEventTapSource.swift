@@ -98,6 +98,7 @@ final class CGEventTapSource: ScrollEventSource, @unchecked Sendable {
             verticalDelta: continuous && pointY != 0 ? pointY : lineY,
             pointVerticalDelta: pointY,
             lineVerticalDelta: lineY,
+            location: event.location,
             isContinuous: continuous,
             gesturePhase: ScrollGesturePhase(eventPhaseRawValue: UInt(max(
                 event.getIntegerValueField(.scrollWheelEventScrollPhase),

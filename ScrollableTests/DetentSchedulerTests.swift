@@ -43,7 +43,44 @@ final class DetentSchedulerXCTests: XCTestCase {
         XCTAssertEqual(second.first?.performsHaptic, false)
     }
 
-    func testMomentumIsBoundedAndExcessIsDropped() {
+    func testRateLimitedFastDetentRemainsPending() {
+        var scheduler = DetentScheduler()
+        var config = DetentScheduler.Configuration(density: 1)
+        config.trackpadBurstBudget = 1
+
+        let first = scheduler.schedule(
+            event(distance: 20, time: 1),
+            configuration: config,
+            audioEnabled: true,
+            hapticsEnabled: false
+        )
+        XCTAssertEqual(first.first?.playsAudio, true)
+
+        let rateLimited = scheduler.schedule(
+            event(distance: 30, time: 1.01, velocity: 8_000),
+            configuration: config,
+            audioEnabled: true,
+            hapticsEnabled: false
+        )
+        XCTAssertTrue(rateLimited.isEmpty)
+        XCTAssertGreaterThanOrEqual(
+            scheduler.accumulatedDistance,
+            scheduler.threshold(
+                for: event(distance: 1, time: 1.01, velocity: 8_000),
+                density: 1
+            )
+        )
+
+        let resumed = scheduler.schedule(
+            event(distance: 1, time: 1.04, velocity: 8_000),
+            configuration: config,
+            audioEnabled: true,
+            hapticsEnabled: false
+        )
+        XCTAssertEqual(resumed.first?.playsAudio, true)
+    }
+
+    func testMomentumIsBoundedAndRetainsAtMostOnePendingDetent() {
         var scheduler = DetentScheduler()
         var config = DetentScheduler.Configuration(density: 1)
         config.trackpadBurstBudget = 3
@@ -60,7 +97,7 @@ final class DetentSchedulerXCTests: XCTestCase {
             audioEnabled: true,
             hapticsEnabled: true
         ).count, 1)
-        XCTAssertLessThan(
+        XCTAssertLessThanOrEqual(
             scheduler.accumulatedDistance,
             scheduler.threshold(for: event, density: 1)
         )

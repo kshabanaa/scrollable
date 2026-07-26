@@ -1,4 +1,5 @@
 import AppKit
+import CoreGraphics
 import Foundation
 
 /// Diagnostic alternative using passive AppKit monitors. The local callback
@@ -59,6 +60,7 @@ final class NSEventSource: ScrollEventSource, @unchecked Sendable {
                 ? Double(event.scrollingDeltaY) : 0,
             lineVerticalDelta: event.hasPreciseScrollingDeltas
                 ? 0 : Double(event.scrollingDeltaY),
+            location: CGEvent(source: nil)?.location ?? .zero,
             isContinuous: event.hasPreciseScrollingDeltas,
             gesturePhase: ScrollGesturePhase(
                 eventPhaseRawValue: event.phase.rawValue

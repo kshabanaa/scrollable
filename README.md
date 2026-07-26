@@ -4,6 +4,9 @@ Scrollable is a native Apple Silicon macOS menu-bar app that adds synchronized
 original sound and optional Force Touch haptics to vertical scrolling. It uses
 public SwiftUI, AppKit, Core Graphics, AVFoundation, Core Audio, and
 ServiceManagement APIs. All processing and preferences stay on the Mac.
+Input Monitoring observes scroll gestures; Accessibility checks only whether
+the area under the pointer moved, keeping static regions and reached boundaries
+quiet without reading text or screen contents.
 
 ## Build and test
 
@@ -24,6 +27,12 @@ Documentation/SOUND_PROVENANCE.md, and Documentation/CLEAN_USER_TEST.md.
 Development builds accept --event-source appkit or --event-source coregraphics
 to compare the two passive monitoring implementations without changing saved
 preferences.
+
+UI verification can force a process-local appearance without changing the
+Mac's system setting:
+
+    /path/to/Scrollable.app/Contents/MacOS/Scrollable \
+      --transient-settings --appearance dark
 
 ## Diagnostic verification
 

@@ -50,6 +50,18 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.load(), migrated)
     }
 
+    func testPartialLegacySettingsKeepCurrentDefaultsForMissingValues() {
+        defaults.set(true, forKey: "enabled")
+
+        let migrated = SettingsStore(defaults: defaults).load()
+
+        XCTAssertTrue(migrated.isEnabled)
+        XCTAssertEqual(migrated.feedbackMode, .soundAndHaptics)
+        XCTAssertEqual(migrated.volume, SettingsSnapshot.defaults.volume)
+        XCTAssertEqual(migrated.density, SettingsSnapshot.defaults.density)
+        XCTAssertEqual(migrated.selectedSound, SettingsSnapshot.defaults.selectedSound)
+    }
+
     func testSaveRoundTripAndReset() {
         let store = SettingsStore(defaults: defaults)
         var expected = SettingsSnapshot.defaults

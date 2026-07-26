@@ -6,15 +6,17 @@ and results in the release verification log.
 
 1. Install the signed app in Applications. Confirm first launch explains the
    exact scroll metadata observed and makes no permission request.
-2. Choose Enable Scrollable. Confirm macOS requests Input Monitoring only and
-   the button opens the matching Privacy & Security panel.
+2. Choose Enable Scrollable. Confirm macOS requests Input Monitoring and
+   Accessibility and that the recovery button opens the first missing Privacy &
+   Security panel.
 3. Deny access. Confirm status reads Permission Needed and scrolling is
    unaffected.
 4. Grant access, return to Scrollable, and confirm it becomes Ready without a
    restart.
-5. Verify slow scroll, fast flick, momentum, reversal, boundaries, horizontal
-   gestures, and mouse-wheel input in Safari, Chrome, Finder, Preview, Xcode,
-   System Settings, and an Electron app.
+5. Verify slow scroll, fast flick, momentum, reversal, horizontal gestures, and
+   mouse-wheel input in Safari, Chrome, Finder, Preview, Xcode, System Settings,
+   and an Electron app. Confirm static regions and top/bottom boundaries remain
+   quiet, including nested scroll areas.
 6. Revoke access while running. Reopen the menu and confirm feedback stops and
    the recovery action remains available.
 7. Re-grant, replace the app with a same-identity update, relaunch, then move it

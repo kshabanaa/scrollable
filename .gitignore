@@ -36,3 +36,7 @@ dist/
 
 # Regenerable intermediate iconset (the final ICNS is source-controlled)
 Scrollable/Resources/AppIcon.iconset/
+
+# Local design and audio explorations; final app assets live in Resources.
+Branding/
+SoundCandidates/

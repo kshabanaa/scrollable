@@ -38,6 +38,11 @@ final class AudioFeedbackEngine {
             variations.count
         variationIndices[profile] = (variationIndex + 1) % variations.count
         let players = variations[variationIndex]
+        guard !players.isEmpty else {
+            lastError = "The selected sound variation is unavailable."
+            rebuildPools()
+            return false
+        }
         let key = "\(profile.rawValue)-\(variationIndex)"
         let playerIndex = playerIndices[key, default: 0] % players.count
         playerIndices[key] = (playerIndex + 1) % players.count
