@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum ScrollDeviceKind: String, Codable, Sendable {
@@ -32,6 +33,7 @@ struct RawScrollEvent: Sendable {
     let verticalDelta: Double
     let pointVerticalDelta: Double
     let lineVerticalDelta: Double
+    let location: CGPoint
     let isContinuous: Bool
     let gesturePhase: ScrollGesturePhase
     let momentumPhase: ScrollGesturePhase

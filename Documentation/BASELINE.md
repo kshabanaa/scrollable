@@ -12,8 +12,9 @@ Xcode 26.6 and Swift 6.3.3.
 - The project uses the stable app.scrollable.Scrollable bundle identifier,
   targets arm64 and macOS 14+, and uses local ad-hoc signing until a Developer
   ID Application identity is supplied.
-- Smart accessibility filtering remains prototype behavior at this baseline;
-  it will be disabled by default for the single-permission release path.
+- Smart Accessibility filtering began as prototype behavior at this baseline.
+  Later user testing made it required because input-only feedback continued over
+  static regions and reached boundaries.
 
 ## Verification
 

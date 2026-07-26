@@ -25,6 +25,7 @@ struct InputNormalizerTests {
             verticalDelta: y,
             pointVerticalDelta: point,
             lineVerticalDelta: line,
+            location: .zero,
             isContinuous: continuous,
             gesturePhase: phase,
             momentumPhase: momentum,

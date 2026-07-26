@@ -32,8 +32,9 @@ products and machine-specific diagnostic output remain outside the repository.
 
 ## Final automated verification
 
-- XCTest: 17 tests executed with 0 failures, including both event-source
-  lifecycle checks and launch-at-login status/failure paths.
+- XCTest: 22 tests executed with 0 failures, including event-source lifecycle,
+  target-boundary decisions, high-speed cadence, and launch-at-login
+  status/failure paths.
 - Debug: clean arm64 Swift 6 build succeeded with macOS 14 deployment target.
 - Release: optimized archive succeeded; packaged executable is thin arm64.
 - Bundle: com.shabana.Scrollable, version 1.0.0, LSUIElement enabled.
@@ -57,10 +58,10 @@ products and machine-specific diagnostic output remain outside the repository.
 - Launch at Login: `SMAppService.Status` mapping, the approval-required state,
   and registration-failure messaging passed injected tests without changing
   the host's Login Items.
-- Accessibility structure: a public-API AX audit exposed 212 onboarding nodes
-  and 257 Settings nodes, activated **Not Now** through `AXPress`, found all
-  required controls/text, and confirmed labels and actions for 18 interactive
-  controls. The run used the preference-free `--transient-settings` mode.
+- Accessibility structure: public-API AX audits of Debug and Release activated
+  **Not Now** through `AXPress`, found all required controls/text, and confirmed
+  labels and actions for every interactive control. The runs used the
+  preference-free `--transient-settings` mode.
 - Mixed-scroll stress: the production input normalizer and detent scheduler ran
   for 1,800 seconds at up to 240 synthetic events/second across trackpad,
   mouse, momentum, direction reversal, horizontal-ignore, and gesture-end
@@ -68,6 +69,77 @@ products and machine-specific diagnostic output remain outside the repository.
   RSS varied by 458,752 bytes against a 4 MiB failure limit, with no increasing
   trend. Audio-device and haptic hardware testing remains a separate manual
   gate.
+
+## UI polish verification — July 23, 2026
+
+- Onboarding, Settings, and the real menu-bar panel were visually inspected at
+  their production sizes. Hierarchy, spacing, text wrapping, selection states,
+  status messaging, and adaptive colors were clear with no clipped controls.
+- Onboarding and Settings were exercised in both light and dark appearances.
+  The process-local `--appearance` override used for dark-mode QA does not
+  change system or persisted app preferences.
+- The large window now uses a public `NSVisualEffectView` behind a transparent
+  title bar and window, with material-backed cards. It picks up color from the
+  desktop like the menu-bar panel while retaining contrast in both appearances.
+  macOS Reduce Transparency automatically restores an opaque background.
+- Settings state changes were exercised for enable/disable, all three feedback
+  modes, Diagnostics disclosure, scrolling, and live listener feedback.
+- The menu-bar extra was opened through its real accessibility status item.
+  Its mode, preset, sliders, pause, launch-at-login, Settings, and Quit controls
+  were exposed with labels and actions; Preview was activated successfully.
+- Final Debug and optimized Release accessibility runs both passed. The
+  Release audit exposed 203 onboarding nodes, 249 Settings nodes, and 23
+  interactive controls; every non-system control exposed a title/value label
+  and at least one accessibility action.
+- No custom animation is present, so the polished UI does not bypass the
+  system's reduced-motion preference.
+- Final-source verification: 17 XCTest cases passed with zero failures, static
+  analysis succeeded, clean Debug test/build output succeeded, and the
+  optimized Release arm64 build passed strict deep signature verification with
+  all 21 expected WAV resources.
+
+## App icon verification — July 25, 2026
+
+- The final original icon uses a tapered white S-shaped motion ribbon with
+  three tactile grooves on a restrained indigo-to-cyan frosted squircle. It
+  contains no text, copied marks, device artwork, or archived branding.
+- The icon was inspected at 1024, 64, 32, and 16 points. Its silhouette remains
+  recognizable at menu-bar and Finder sizes, and all three grooves remain
+  legible at 64 points.
+- The transparent outer matte was regenerated with edge contraction, feathering,
+  and color despill; the packaged 1024-pixel representation has an alpha channel
+  and no visible chroma fringe.
+- `AppIcon-v4.icns` contains the complete macOS icon size set and is selected by
+  `CFBundleIconFile`. Applications-grid comparison showed that a 90% canvas fill
+  still appeared undersized, so the approved artwork now uses a nearly
+  full-bleed squircle matching standard macOS application icons. Prior icon
+  files remain in source for rollback but are not copied into the app bundle.
+- The icon-integrated Debug test run executed 17 XCTest cases with zero failures.
+  The optimized Release build succeeded and passed thin-arm64 and strict
+  deep-signature checks.
+- The menu-bar item uses a dedicated 36-pixel Retina template extracted from
+  the approved S ribbon. AppKit renders it white on dark menu bars and black on
+  light menu bars at 18 points, matching native status items while retaining
+  its dynamic accessibility status label.
+
+## Scroll-target filtering — July 25, 2026
+
+- Candidate detents now pass through `ScrollTargetDetector` before sound or
+  haptics are delivered. Accessibility work runs on a bounded serial queue;
+  overlapping checks are coalesced into one latest pending candidate rather
+  than building an unbounded queue on the listen-only event callback.
+- Known scrollbar ranges reject upward input at the minimum, downward input at
+  the maximum, disabled controls, and unusable range metadata. Scroll areas
+  without ranges, web areas, and group-only Electron hierarchies require
+  short-lived layout movement before feedback is accepted.
+- Input Monitoring and Accessibility are both required. The onboarding,
+  recovery UI, privacy policy, install guide, and clean-user checklist explain
+  the distinct purpose of each permission.
+- Final-source Debug XCTest executed 22 cases with zero failures, including
+  three target-decision cases and a high-speed audio-starvation regression.
+  The optimized arm64 Release build succeeded.
+- Live static-area, boundary, nested-scroll, and cross-application behavior
+  remains a user/hardware permission gate in the test matrix.
 
 ## Unverified external/manual gates
 
@@ -78,8 +150,8 @@ products and machine-specific diagnostic output remain outside the repository.
   displays, and macOS 14/15 hardware
 - Built-in/headphone/Bluetooth comfort and acoustic-onset testing
 - Sleep/wake, logout/login, and active energy profiling
-- Live VoiceOver/keyboard/appearance QA (automated AX structure and activation
-  pass, but assistive-technology and appearance checks remain manual)
+- Live VoiceOver and a full keyboard-only walkthrough (automated AX structure
+  and activation pass, and light/dark appearance checks are complete)
 - Developer ID signing, Apple notarization, stapling, and clean-Mac Gatekeeper
 
 The clean-user and hardening checklists define the evidence required before

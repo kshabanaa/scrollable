@@ -205,15 +205,16 @@ During the first engineering spike, test both approaches on a fresh macOS user:
    approach described by Snick and Purrl and may use Accessibility permission.
 
 Choose the source that reliably covers Safari, Finder, Chromium/Electron apps,
-PDFs, trackpad momentum, and mouse wheels with the clearest **single-permission**
-onboarding. Keep the second implementation behind `ScrollEventSource` as a
-diagnostic fallback until the release candidate is stable.
+PDFs, trackpad momentum, and mouse wheels. Keep the second implementation behind
+`ScrollEventSource` as a diagnostic fallback until the release candidate is
+stable.
 
-The archive's Accessibility-based “only respond over scrollable areas” filter
-should be **off by default and excluded from the MVP critical path**. It adds
-heuristic AX queries, latency, app-specific edge cases, and potentially a second
-permission. Reintroduce it later only if user testing shows false detents are a
-meaningful problem.
+User testing confirmed that false detents over static regions and at scroll
+boundaries are a meaningful product problem. Accessibility-based target
+validation is therefore **on by default** and requires a second, clearly
+explained permission. Queries are serialized off the event callback and limited
+to roles, geometry, scroll ranges, and short-lived movement signatures; they
+must never read text or screen content.
 
 ### Detent algorithm
 
@@ -278,8 +279,8 @@ a release requirement, not just a polish task.
 
 1. Explain in one short screen what Scrollable does.
 2. State exactly which scroll values are observed and what is never collected.
-3. Ask for the chosen single system permission only when the user selects
-   **Enable Scrollable**.
+3. Ask for Input Monitoring and Accessibility only when the user selects
+   **Enable Scrollable**, and explain why each is needed.
 4. Deep-link to the correct Privacy & Security panel.
 5. Detect the granted state when the app becomes active again.
 6. Play a preview and show “Ready” without requiring a restart when possible.
@@ -310,6 +311,9 @@ Scrollable may observe only the values needed for timing feedback:
 - Event timing
 - Continuous trackpad vs discrete wheel classification
 - Gesture/momentum phase when available
+- Current pointer position for hit-testing
+- Accessibility role, geometry, enabled state, and numeric scroll range
+- Short-lived in-memory movement signatures used to confirm actual scrolling
 
 The app must not collect, store, or transmit:
 
@@ -387,7 +391,7 @@ Expected outcome from the existing prototype:
 - [x] Build a minimal `NSEvent` alternative.
 - [ ] Test both from a fresh macOS account with permissions initially absent.
 - [ ] Test grant, deny, revoke, re-grant, app update, and app relocation.
-- [ ] Select the single-permission release path and document the evidence.
+- [ ] Verify and document the two-permission release path on a fresh account.
 - [x] Confirm all monitoring is listen-only.
 
 ### Phase 2 — Feedback engine
@@ -399,6 +403,10 @@ Expected outcome from the existing prototype:
 - [x] Keep feedback callbacks nonblocking.
 - [x] Add haptic-only mode and unsupported-device fallback.
 - [x] Add deterministic unit tests for every cadence edge case.
+- [x] Validate candidate detents against the scroll target without blocking the
+  event callback.
+- [x] Add deterministic tests for top, bottom, disabled, normalized, and
+  unknown scroll ranges.
 
 ### Phase 3 — UX and preferences
 
@@ -429,6 +437,8 @@ Expected outcome from the existing prototype:
 - [ ] Verify event-tap recovery after timeout or user-input disablement.
 - [ ] Measure idle and active CPU, memory, and energy impact.
 - [ ] Complete VoiceOver, keyboard-only, light/dark mode, and reduced-motion QA.
+- [ ] Verify static regions, top/bottom boundaries, and nested scroll areas
+  across the application matrix.
 
 ### Phase 6 — Release
 
@@ -483,6 +493,7 @@ Expected outcome from the existing prototype:
 - Slow scrolling produces distinct detents; fast scrolling stays responsive
   without an uncontrolled audio or haptic storm.
 - Direction reversal does not emit a stale detent.
+- Static regions and reached scroll boundaries do not emit feedback.
 - Disabling Scrollable stops output immediately.
 - Sound settings persist across relaunch.
 - Haptics can always be disabled and fail silently on unsupported hardware.
@@ -509,7 +520,7 @@ Expected outcome from the existing prototype:
 | Code-signature changes reset privacy grants | Repeated permission prompts | Use a stable bundle ID and stable signing identity early |
 | Excessive haptics feel unpleasant or are suppressed | Poor experience and battery concerns | Separate haptic rate cap, conservative defaults, real-device comfort QA |
 | Fast scrolling overloads audio | Buzzing, clipping, high CPU | Preload assets, cap bursts/polyphony, drop late detents |
-| AX smart filtering is app-specific and slow | Latency and false positives | Keep it optional and outside the MVP critical path |
+| AX target validation is app-specific and slow | Latency and false positives | Run it on one bounded serial queue, drop overlapping checks, and test the application matrix |
 | System audio files change or have unclear redistribution rights | Inconsistent or risky release | Bundle original, documented sounds |
 | App Store sandbox conflicts with event monitoring | Review rejection or broken app | Ship Developer ID direct download first |
 | Desktop Mac has no Force Touch device | Haptics appear broken | Detect/fail gracefully and explain sound-only mode |
@@ -528,15 +539,15 @@ Recommended defaults unless product goals change:
 | Distribution | Personal build first; Developer ID direct download for 1.0 |
 | Business model | Free personal MVP; decide public pricing later |
 | Analytics | None |
-| Smart scroll-area filtering | Off by default; evaluate after MVP |
+| Smart scroll-area filtering | On by default; Accessibility permission required |
 | Updater | Defer until external distribution |
 | Intel build | Defer until Apple Silicon 1.0 is stable |
 
 ## 15. Definition of done
 
 This project is complete for version 1.0 when a non-developer can download the
-notarized app on a clean supported Mac, understand and grant its single required
-permission, select a sound, and feel synchronized scroll feedback without
+notarized app on a clean supported Mac, understand and grant its two required
+permissions, select a sound, and feel synchronized scroll feedback without
 noticeable lag, instability, excessive resource use, or hidden data collection.
 
 ## 16. Research references

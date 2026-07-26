@@ -39,11 +39,14 @@ final class AppModel: ObservableObject {
     @Published private(set) var hasCompletedOnboarding: Bool
     @Published private(set) var excludedBundleIdentifiers: Set<String>
     @Published private(set) var permissionGranted = false
+    @Published private(set) var inputMonitoringGranted = false
+    @Published private(set) var accessibilityGranted = false
     @Published private(set) var launchAtLogin = false
     @Published private(set) var launchAtLoginRequiresApproval = false
     @Published private(set) var runtimeStatus: RuntimeStatus = .disabled
     @Published private(set) var listenerRunning = false
     @Published private(set) var feedbackCount = 0
+    @Published private(set) var filteredCount = 0
     @Published private(set) var lastFeedback = "None yet"
     @Published private(set) var statusDetail = "Scrollable is off"
     @Published private(set) var lastExternalApplicationName: String?
@@ -52,7 +55,9 @@ final class AppModel: ObservableObject {
     var audioReady: Bool { soundEngine.isReady(profile: selectedSound) }
     var isPaused: Bool { pauseUntil.map { $0 > Date() } ?? false }
     var hapticsCompatibilityDescription: String {
-        "Requires a Force Touch trackpad. Unsupported Macs stay sound-only."
+        feedbackMode == .hapticsOnly
+            ? "Requires a Force Touch trackpad. Choose Sound Only on unsupported Macs."
+            : "Requires a Force Touch trackpad. Sound continues on unsupported Macs."
     }
 
     private let settingsStore: any SettingsStoring
@@ -94,7 +99,12 @@ final class AppModel: ObservableObject {
         }
         monitor.onRunningChanged = { [weak self] running in
             DispatchQueue.main.async { [weak self] in
-                self?.listenerRunning = running
+                self?.handleListenerRunningChanged(running)
+            }
+        }
+        monitor.onFiltered = { [weak self] in
+            DispatchQueue.main.async { [weak self] in
+                self?.filteredCount += 1
             }
         }
         isLoadingSettings = false
@@ -105,10 +115,11 @@ final class AppModel: ObservableObject {
     func applicationDidFinishLaunching() {
         captureFrontmostApplication()
         reconcileRuntime()
-        if !hasCompletedOnboarding {
+        if !hasCompletedOnboarding || (isEnabled && !permissionGranted) {
             // MenuBarExtra finishes attaching after the delegate launch
             // callback on some macOS releases. Defer one run-loop turn so the
-            // first-run window is consistently created and focused.
+            // first-run or permission-recovery window is consistently created
+            // and focused.
             DispatchQueue.main.async { [weak self] in
                 self?.showMainWindow()
             }
@@ -120,21 +131,48 @@ final class AppModel: ObservableObject {
         if mainWindow == nil {
             let rootView = RootWindowView()
                 .environmentObject(self)
-                .frame(minWidth: 540, minHeight: 520)
+                .frame(minWidth: 640, minHeight: 600)
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 580, height: 600),
-                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                contentRect: NSRect(x: 0, y: 0, width: 700, height: 720),
+                styleMask: [
+                    .titled,
+                    .closable,
+                    .miniaturizable,
+                    .fullSizeContentView
+                ],
                 backing: .buffered,
                 defer: false
             )
+            let settingsSize = NSSize(width: 700, height: 720)
+            window.minSize = settingsSize
+            window.maxSize = settingsSize
             window.title = "Scrollable"
+            window.isOpaque = false
+            window.backgroundColor = .clear
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.hasShadow = true
             window.setAccessibilityElement(true)
             window.setAccessibilityRole(.window)
             window.setAccessibilityTitle("Scrollable Settings")
-            window.contentView = NSHostingView(rootView: rootView)
+            let hostingView = NSHostingView(rootView: rootView)
+            window.contentView = hostingView
+            if let frameView = hostingView.superview {
+                frameView.wantsLayer = true
+                frameView.layer?.cornerRadius = 22
+                frameView.layer?.cornerCurve = .continuous
+                frameView.layer?.masksToBounds = true
+            }
             window.center()
             window.isReleasedWhenClosed = false
-            window.collectionBehavior = [.moveToActiveSpace, .participatesInCycle]
+            // Scrollable is a compact menu-bar utility. Its settings window is
+            // intentionally sized for quick adjustments, not a full-screen
+            // workspace with artificial filler content.
+            window.collectionBehavior = [
+                .moveToActiveSpace,
+                .participatesInCycle,
+                .fullScreenNone
+            ]
             window.delegate = settingsWindowDelegate
             mainWindow = window
         }
@@ -151,16 +189,24 @@ final class AppModel: ObservableObject {
     }
 
     func requestPermission() {
-        permissionGranted = permissionCoordinator.requestInputMonitoring()
-        if !permissionGranted {
+        inputMonitoringGranted = permissionCoordinator.requestInputMonitoring()
+        accessibilityGranted = permissionCoordinator.requestAccessibility()
+        if !inputMonitoringGranted {
             permissionCoordinator.openInputMonitoringSettings()
-            statusDetail = "Allow Scrollable in Input Monitoring, then return here."
+            statusDetail = "Allow Scrollable in Input Monitoring, then return here"
+        } else if !accessibilityGranted {
+            permissionCoordinator.openAccessibilitySettings()
+            statusDetail = "Allow Scrollable in Accessibility, then return here"
         }
         reconcileRuntime()
     }
 
     func openPermissionSettings() {
-        permissionCoordinator.openInputMonitoringSettings()
+        if !inputMonitoringGranted {
+            permissionCoordinator.openInputMonitoringSettings()
+        } else {
+            permissionCoordinator.openAccessibilitySettings()
+        }
     }
 
     func completeOnboardingAndEnable() {
@@ -258,13 +304,17 @@ final class AppModel: ObservableObject {
         isLoadingSettings = false
         monitor.selectSource(settings.eventSource)
         feedbackCount = 0
+        filteredCount = 0
         lastFeedback = "None yet"
         scheduleResume()
         reconcileRuntime()
     }
 
     func reconcileRuntime() {
-        permissionGranted = permissionCoordinator.state == .granted
+        inputMonitoringGranted = permissionCoordinator.state == .granted
+        accessibilityGranted =
+            permissionCoordinator.accessibilityState == .granted
+        permissionGranted = inputMonitoringGranted && accessibilityGranted
         refreshLaunchAtLoginStatus()
         monitor.density = density
         monitor.audioEnabled = feedbackMode.usesAudio
@@ -286,10 +336,10 @@ final class AppModel: ObservableObject {
             self.pauseUntil = nil
             persist()
         }
-        guard permissionGranted || monitor.sourceKind == .appKit else {
+        guard permissionGranted else {
             monitor.stop()
             runtimeStatus = .permissionNeeded
-            statusDetail = "Input Monitoring is required for system-wide scrolling"
+            statusDetail = missingPermissionDescription
             return
         }
 
@@ -301,6 +351,19 @@ final class AppModel: ObservableObject {
                 ? "AppKit diagnostic scroll monitor is active"
                 : "Scroll feedback is active"
             : "Could not start the listen-only scroll monitor"
+    }
+
+    private var missingPermissionDescription: String {
+        switch (inputMonitoringGranted, accessibilityGranted) {
+        case (false, false):
+            "Input Monitoring and Accessibility are required"
+        case (false, true):
+            "Input Monitoring is required for system-wide scrolling"
+        case (true, false):
+            "Accessibility is required to detect scrollable areas and boundaries"
+        case (true, true):
+            "Permissions are ready"
+        }
     }
 
     func handleSystemWake() {
@@ -353,6 +416,17 @@ final class AppModel: ObservableObject {
             feedbackCount += 1
             lastFeedback = "Feedback delivered"
         }
+    }
+
+    private func handleListenerRunningChanged(_ running: Bool) {
+        listenerRunning = running
+        guard isEnabled, !isPaused, permissionGranted else { return }
+        runtimeStatus = running ? .ready : .listenerFailed
+        statusDetail = running
+            ? monitor.sourceKind == .appKit
+                ? "AppKit diagnostic scroll monitor is active"
+                : "Scroll feedback is active"
+            : "Could not start the listen-only scroll monitor"
     }
 
     private func refreshLaunchAtLoginStatus() {

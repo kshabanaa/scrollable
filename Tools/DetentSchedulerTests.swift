@@ -106,7 +106,7 @@ struct DetentSchedulerTests {
             hapticsEnabled: true
         )
         precondition(output.count <= 1)
-        precondition(scheduler.accumulatedDistance <
+        precondition(scheduler.accumulatedDistance <=
             scheduler.threshold(
                 for: event(distance: 1, time: 1, velocity: 500, momentum: true),
                 density: 1

@@ -11,7 +11,7 @@ app-specific password, provisioning profile, or notarization ticket.
 - Architecture: arm64 only
 - Language mode: Swift 6
 - Hardened runtime: enabled and verified in the local ad-hoc signature
-- Distribution artifact: ZIP with SHA-256 sidecar
+- Distribution artifact: DMG with SHA-256 sidecar
 - Automated update framework: none
 - Networking: none
 

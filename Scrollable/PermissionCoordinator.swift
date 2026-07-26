@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import CoreGraphics
 import Foundation
 
@@ -28,14 +29,32 @@ final class PermissionCoordinator {
         CGPreflightListenEventAccess() ? .granted : .denied
     }
 
+    var accessibilityState: State {
+        AXIsProcessTrusted() ? .granted : .denied
+    }
+
     @discardableResult
     func requestInputMonitoring() -> Bool {
         CGPreflightListenEventAccess() || CGRequestListenEventAccess()
     }
 
+    @discardableResult
+    func requestAccessibility() -> Bool {
+        guard !AXIsProcessTrusted() else { return true }
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        return AXIsProcessTrustedWithOptions(options)
+    }
+
     func openInputMonitoringSettings() {
         guard let url = URL(
             string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"
+        ) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    func openAccessibilitySettings() {
+        guard let url = URL(
+            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
         ) else { return }
         NSWorkspace.shared.open(url)
     }

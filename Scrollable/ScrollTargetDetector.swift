@@ -13,7 +13,11 @@ final class ScrollTargetDetector: @unchecked Sendable {
 
     private enum SnapshotScope: Hashable {
         case element(CFHashCode)
-        case elementAtPointer(CFHashCode, x: Int, y: Int)
+        case elementAtPointer(
+            container: CFHashCode,
+            x: Int,
+            y: Int
+        )
         case pointerBucket(x: Int, y: Int)
     }
 
@@ -26,6 +30,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
     private let maximumAncestorDepth = 64
     private let boundaryTolerance = 0.002
     private var motionTracker = TemporalMotionTracker<SnapshotKey>()
+    private var recentMotionGate = RecentMotionGate<SnapshotKey>()
 
     func canScroll(at point: CGPoint, verticalDelta: Double) -> Bool {
         guard AXIsProcessTrusted(), verticalDelta != 0 else { return false }
@@ -42,6 +47,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
 
         var webArea: AXUIElement?
         var domScrollContainer: AXUIElement?
+        var rangeLessScrollArea: AXUIElement?
         var sawGroupOnlyHierarchy = false
         for _ in 0..<maximumAncestorDepth {
             let scrollBar = elementAttribute(kAXVerticalScrollBarAttribute, from: current)
@@ -73,8 +79,14 @@ final class ScrollTargetDetector: @unchecked Sendable {
                 }
             } else if role == kAXScrollAreaRole as String,
                       scrollBar == nil,
-                      contentIsLargerThanViewport(current) {
-                return true
+                      contentIsLargerThanViewport(current),
+                      rangeLessScrollArea == nil {
+                // Content size proves that this area can scroll, but not that
+                // it moved in the requested direction. Validate its layout
+                // after the event so boundaries remain quiet.
+                // Keep the innermost matching area: it is the one that would
+                // receive the scroll before any parent scroll chaining.
+                rangeLessScrollArea = current
             }
 
             if role == kAXApplicationRole as String { break }
@@ -83,7 +95,17 @@ final class ScrollTargetDetector: @unchecked Sendable {
         }
 
         if let domScrollContainer {
-            return domScrollContainerMovedSinceLastSample(domScrollContainer)
+            return domScrollContainerMovedSinceLastSample(
+                domScrollContainer,
+                verticalDelta: verticalDelta
+            )
+        }
+
+        if let rangeLessScrollArea {
+            return rangeLessScrollAreaMovedSinceLastSample(
+                rangeLessScrollArea,
+                verticalDelta: verticalDelta
+            )
         }
 
         // Chrome sometimes omits scrollbar/range attributes. For web areas,
@@ -93,7 +115,8 @@ final class ScrollTargetDetector: @unchecked Sendable {
             return webHierarchyMovedSinceLastSample(
                 from: originalHitElement,
                 in: webArea,
-                at: point
+                at: point,
+                verticalDelta: verticalDelta
             )
         }
 
@@ -103,7 +126,11 @@ final class ScrollTargetDetector: @unchecked Sendable {
         // pointer position. Real scrolling changes the element or its geometry;
         // static areas and scroll boundaries remain unchanged.
         guard sawGroupOnlyHierarchy else { return false }
-        return groupHierarchyMovedSinceLastSample(originalHitElement, at: point)
+        return groupHierarchyMovedSinceLastSample(
+            originalHitElement,
+            at: point,
+            verticalDelta: verticalDelta
+        )
     }
 
     private func scrollBarDecision(
@@ -159,25 +186,31 @@ final class ScrollTargetDetector: @unchecked Sendable {
     private func webHierarchyMovedSinceLastSample(
         from hitElement: AXUIElement,
         in webArea: AXUIElement,
-        at point: CGPoint
+        at point: CGPoint,
+        verticalDelta: Double
     ) -> Bool {
         let bucket = pointerBucket(for: point)
         let key = snapshotKey(
             for: webArea,
             scope: .elementAtPointer(
-                CFHash(webArea),
+                container: CFHash(webArea),
                 x: bucket.x,
                 y: bucket.y
             )
         )
         return movedSinceLastSample(
             key: key,
-            signature: ancestorLayoutSignature(from: hitElement)
+            signature: webAreaLayoutSignature(
+                from: hitElement,
+                in: webArea
+            ),
+            verticalDelta: verticalDelta
         )
     }
 
     private func domScrollContainerMovedSinceLastSample(
-        _ container: AXUIElement
+        _ container: AXUIElement,
+        verticalDelta: Double
     ) -> Bool {
         let key = snapshotKey(
             for: container,
@@ -185,13 +218,30 @@ final class ScrollTargetDetector: @unchecked Sendable {
         )
         return movedSinceLastSample(
             key: key,
-            signature: descendantLayoutSignature(for: container)
+            signature: descendantLayoutSignature(for: container),
+            verticalDelta: verticalDelta
+        )
+    }
+
+    private func rangeLessScrollAreaMovedSinceLastSample(
+        _ scrollArea: AXUIElement,
+        verticalDelta: Double
+    ) -> Bool {
+        let key = snapshotKey(
+            for: scrollArea,
+            scope: .element(CFHash(scrollArea))
+        )
+        return movedSinceLastSample(
+            key: key,
+            signature: descendantLayoutSignature(for: scrollArea),
+            verticalDelta: verticalDelta
         )
     }
 
     private func groupHierarchyMovedSinceLastSample(
         _ hitElement: AXUIElement,
-        at point: CGPoint
+        at point: CGPoint,
+        verticalDelta: Double
     ) -> Bool {
         let bucket = pointerBucket(for: point)
         let key = snapshotKey(
@@ -203,7 +253,8 @@ final class ScrollTargetDetector: @unchecked Sendable {
         )
         return movedSinceLastSample(
             key: key,
-            signature: ancestorLayoutSignature(from: hitElement)
+            signature: ancestorLayoutSignature(from: hitElement),
+            verticalDelta: verticalDelta
         )
     }
 
@@ -211,9 +262,13 @@ final class ScrollTargetDetector: @unchecked Sendable {
         for element: AXUIElement,
         scope: SnapshotScope
     ) -> SnapshotKey {
+        SnapshotKey(processID: processID(of: element), scope: scope)
+    }
+
+    private func processID(of element: AXUIElement) -> pid_t {
         var processID: pid_t = 0
         AXUIElementGetPid(element, &processID)
-        return SnapshotKey(processID: processID, scope: scope)
+        return processID
     }
 
     private func pointerBucket(for point: CGPoint) -> (x: Int, y: Int) {
@@ -224,11 +279,30 @@ final class ScrollTargetDetector: @unchecked Sendable {
         )
     }
 
-    private func movedSinceLastSample(key: SnapshotKey, signature: Int) -> Bool {
-        motionTracker.record(
+    private func movedSinceLastSample(
+        key: SnapshotKey,
+        signature: Int,
+        verticalDelta: Double
+    ) -> Bool {
+        let timestamp = CFAbsoluteTimeGetCurrent()
+        let moved = motionTracker.record(
             key: key,
             signature: signature,
-            timestamp: CFAbsoluteTimeGetCurrent()
+            timestamp: timestamp
+        )
+        let direction = verticalDelta > 0 ? 1 : verticalDelta < 0 ? -1 : 0
+        if moved {
+            recentMotionGate.recordMovement(
+                for: key,
+                direction: direction,
+                timestamp: timestamp
+            )
+            return true
+        }
+        return recentMotionGate.allows(
+            key: key,
+            direction: direction,
+            timestamp: timestamp
         )
     }
 
@@ -241,6 +315,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
             visited += 1
             hasher.combine(stringAttribute(kAXRoleAttribute, from: element))
             hasher.combine(stringAttribute("ChromeAXNodeId", from: element))
+            hashVisibleCharacterRange(of: element, into: &hasher)
             if let frame = rectAttribute("AXFrame", from: element) {
                 hasher.combine(Int(frame.origin.x.rounded()))
                 hasher.combine(Int(frame.origin.y.rounded()))
@@ -257,6 +332,20 @@ final class ScrollTargetDetector: @unchecked Sendable {
         return hasher.finalize()
     }
 
+    /// Electron apps can keep the hit element and its complete ancestor chain
+    /// fixed while virtualizing the contents of an `AXWebArea`. Include a
+    /// compact role/node/frame signature of that visible subtree so a real
+    /// scroll in ChatGPT Desktop is observable without reading page content.
+    private func webAreaLayoutSignature(
+        from hitElement: AXUIElement,
+        in webArea: AXUIElement
+    ) -> Int {
+        var hasher = Hasher()
+        hasher.combine(ancestorLayoutSignature(from: hitElement))
+        hasher.combine(descendantLayoutSignature(for: webArea))
+        return hasher.finalize()
+    }
+
     private func ancestorLayoutSignature(from hitElement: AXUIElement) -> Int {
         var hasher = Hasher()
         var current: AXUIElement? = hitElement
@@ -267,6 +356,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
             // Chromium exposes this opaque node identifier even when it omits
             // useful scroll ranges. It contains no text or browsing content.
             hasher.combine(stringAttribute("ChromeAXNodeId", from: element))
+            hashVisibleCharacterRange(of: element, into: &hasher)
             if let frame = rectAttribute("AXFrame", from: element) {
                 hasher.combine(Int(frame.origin.x.rounded()))
                 hasher.combine(Int(frame.origin.y.rounded()))
@@ -277,6 +367,21 @@ final class ScrollTargetDetector: @unchecked Sendable {
         }
 
         return hasher.finalize()
+    }
+
+    /// Some Electron web views report their viewport as a numeric visible
+    /// character range even when they omit a scrollbar. The range is used only
+    /// as a transient scroll-position fingerprint; no characters or other
+    /// document content are requested or retained.
+    private func hashVisibleCharacterRange(
+        of element: AXUIElement,
+        into hasher: inout Hasher
+    ) {
+        guard let range = rangeAttribute("AXVisibleCharacterRange", from: element) else {
+            return
+        }
+        hasher.combine(range.location)
+        hasher.combine(range.length)
     }
 
     private func rawAttribute(_ name: String, from element: AXUIElement) -> CFTypeRef? {
@@ -290,7 +395,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
     private func elementAttribute(_ name: String, from element: AXUIElement) -> AXUIElement? {
         guard let value = rawAttribute(name, from: element),
               CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
-        return unsafeBitCast(value, to: AXUIElement.self)
+        return unsafeDowncast(value, to: AXUIElement.self)
     }
 
     private func elementArrayAttribute(_ name: String, from element: AXUIElement) -> [AXUIElement] {
@@ -298,7 +403,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
         return values.compactMap { value in
             let reference = value as CFTypeRef
             guard CFGetTypeID(reference) == AXUIElementGetTypeID() else { return nil }
-            return unsafeBitCast(reference, to: AXUIElement.self)
+            return unsafeDowncast(reference, to: AXUIElement.self)
         }
     }
 
@@ -317,7 +422,7 @@ final class ScrollTargetDetector: @unchecked Sendable {
     private func sizeAttribute(_ name: String, from element: AXUIElement) -> CGSize? {
         guard let raw = rawAttribute(name, from: element),
               CFGetTypeID(raw) == AXValueGetTypeID() else { return nil }
-        let value = unsafeBitCast(raw, to: AXValue.self)
+        let value = unsafeDowncast(raw, to: AXValue.self)
         guard AXValueGetType(value) == .cgSize else { return nil }
         var size = CGSize.zero
         return AXValueGetValue(value, .cgSize, &size) ? size : nil
@@ -326,10 +431,19 @@ final class ScrollTargetDetector: @unchecked Sendable {
     private func rectAttribute(_ name: String, from element: AXUIElement) -> CGRect? {
         guard let raw = rawAttribute(name, from: element),
               CFGetTypeID(raw) == AXValueGetTypeID() else { return nil }
-        let value = unsafeBitCast(raw, to: AXValue.self)
+        let value = unsafeDowncast(raw, to: AXValue.self)
         guard AXValueGetType(value) == .cgRect else { return nil }
         var rect = CGRect.zero
         return AXValueGetValue(value, .cgRect, &rect) ? rect : nil
+    }
+
+    private func rangeAttribute(_ name: String, from element: AXUIElement) -> CFRange? {
+        guard let raw = rawAttribute(name, from: element),
+              CFGetTypeID(raw) == AXValueGetTypeID() else { return nil }
+        let value = unsafeDowncast(raw, to: AXValue.self)
+        guard AXValueGetType(value) == .cfRange else { return nil }
+        var range = CFRange(location: 0, length: 0)
+        return AXValueGetValue(value, .cfRange, &range) ? range : nil
     }
 
     private func contentIsLargerThanViewport(_ element: AXUIElement) -> Bool {
