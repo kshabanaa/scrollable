@@ -2,8 +2,8 @@
 
 ## Install
 
-1. Download Scrollable-1.0.0.zip and verify its SHA-256 checksum.
-2. Expand the ZIP and move Scrollable.app to Applications.
+1. Download Scrollable.dmg and verify its SHA-256 checksum.
+2. Open the disk image and drag Scrollable.app to Applications.
 3. Open Scrollable, review the privacy explanation, and choose Enable
    Scrollable.
 4. Allow Scrollable in System Settings → Privacy & Security → Input Monitoring.

@@ -37,22 +37,29 @@ fi
 codesign "${sign_args[@]}" "$staged_app"
 codesign --verify --deep --strict --verbose=2 "$staged_app"
 
-archive="$output_dir/Scrollable-1.0.0.zip"
-ditto -c -k --keepParent "$staged_app" "$archive"
+# A Finder-friendly distribution image: users drag the app to Applications.
+ln -s /Applications "$staging_dir/Applications"
+disk_image="$output_dir/Scrollable.dmg"
+hdiutil create \
+  -volname "Scrollable" \
+  -srcfolder "$staging_dir" \
+  -ov \
+  -format UDZO \
+  "$disk_image"
 
 if [[ "$identity" != "-" ]]; then
   : "${APPLE_ID:?Set APPLE_ID for notarization}"
   : "${APPLE_TEAM_ID:?Set APPLE_TEAM_ID for notarization}"
   : "${APP_SPECIFIC_PASSWORD:?Set APP_SPECIFIC_PASSWORD for notarization}"
-  xcrun notarytool submit "$archive" --wait \
+  xcrun notarytool submit "$disk_image" --wait \
     --apple-id "$APPLE_ID" \
     --team-id "$APPLE_TEAM_ID" \
     --password "$APP_SPECIFIC_PASSWORD"
-  xcrun stapler staple "$staged_app"
-  ditto -c -k --keepParent "$staged_app" "$archive"
-  spctl --assess --type execute --verbose=4 "$staged_app"
+  xcrun stapler staple "$disk_image"
+  spctl --assess --type open --context context:primary-signature --verbose=4 \
+    "$disk_image"
 fi
 
-shasum -a 256 "$archive" > "$archive.sha256"
-echo "$archive"
-cat "$archive.sha256"
+shasum -a 256 "$disk_image" > "$disk_image.sha256"
+echo "$disk_image"
+cat "$disk_image.sha256"
