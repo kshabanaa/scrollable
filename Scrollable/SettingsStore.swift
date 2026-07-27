@@ -71,6 +71,7 @@ struct SettingsSnapshot: Equatable, Sendable {
     var isEnabled: Bool
     var feedbackMode: FeedbackMode
     var volume: Double
+    var keepsFeedbackVolumeConsistent: Bool
     var density: Double
     var selectedSound: SoundProfile
     var pauseUntil: Date?
@@ -82,6 +83,7 @@ struct SettingsSnapshot: Equatable, Sendable {
         isEnabled: false,
         feedbackMode: .soundAndHaptics,
         volume: 0.28,
+        keepsFeedbackVolumeConsistent: false,
         density: 0.58,
         selectedSound: .linen,
         pauseUntil: nil,
@@ -99,13 +101,15 @@ protocol SettingsStoring: AnyObject {
 
 /// Typed, local-only UserDefaults persistence with idempotent legacy migration.
 final class SettingsStore: SettingsStoring {
-    static let currentSchemaVersion = 2
+    static let currentSchemaVersion = 3
 
     private enum Key {
         static let schemaVersion = "settings.schemaVersion"
         static let enabled = "settings.enabled"
         static let feedbackMode = "settings.feedbackMode"
         static let volume = "settings.volume"
+        static let keepsFeedbackVolumeConsistent =
+            "settings.keepsFeedbackVolumeConsistent"
         static let density = "settings.density"
         static let sound = "settings.sound"
         static let pauseUntil = "settings.pauseUntil"
@@ -142,6 +146,10 @@ final class SettingsStore: SettingsStoring {
             volume: clamp(
                 value(forKey: Key.volume, fallback: fallback.volume)
             ),
+            keepsFeedbackVolumeConsistent: value(
+                forKey: Key.keepsFeedbackVolumeConsistent,
+                fallback: fallback.keepsFeedbackVolumeConsistent
+            ),
             density: clamp(
                 value(forKey: Key.density, fallback: fallback.density)
             ),
@@ -167,6 +175,10 @@ final class SettingsStore: SettingsStoring {
         defaults.set(snapshot.isEnabled, forKey: Key.enabled)
         defaults.set(snapshot.feedbackMode.rawValue, forKey: Key.feedbackMode)
         defaults.set(clamp(snapshot.volume), forKey: Key.volume)
+        defaults.set(
+            snapshot.keepsFeedbackVolumeConsistent,
+            forKey: Key.keepsFeedbackVolumeConsistent
+        )
         defaults.set(clamp(snapshot.density), forKey: Key.density)
         defaults.set(snapshot.selectedSound.rawValue, forKey: Key.sound)
         defaults.set(snapshot.pauseUntil, forKey: Key.pauseUntil)
@@ -184,7 +196,8 @@ final class SettingsStore: SettingsStoring {
     func reset() -> SettingsSnapshot {
         for key in [
             Key.schemaVersion, Key.enabled, Key.feedbackMode, Key.volume,
-            Key.density, Key.sound, Key.pauseUntil, Key.onboarding,
+            Key.keepsFeedbackVolumeConsistent, Key.density, Key.sound,
+            Key.pauseUntil, Key.onboarding,
             Key.eventSource, Key.exclusions, Key.legacyEnabled,
             Key.legacyHaptics, Key.legacyVolume, Key.legacyDensity,
             Key.legacySound

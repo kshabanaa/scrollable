@@ -364,6 +364,23 @@ struct SettingsView: View {
                         value: $model.volume,
                         accessibilityLabel: "Feedback volume"
                     )
+
+                    Toggle(
+                        "Keep feedback volume consistent",
+                        isOn: $model.keepsFeedbackVolumeConsistent
+                    )
+                    .accessibilityHint(
+                        "Adjusts only Scrollable sounds when the Mac speaker " +
+                        "volume changes. Mute always stays muted."
+                    )
+
+                    Text(
+                        "Keeps clicks steady across normal speaker-volume " +
+                        "changes. Mute and very low levels still take priority."
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 sliderControl(

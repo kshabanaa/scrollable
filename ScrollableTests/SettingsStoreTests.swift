@@ -24,6 +24,7 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertFalse(settings.isEnabled)
         XCTAssertEqual(settings.feedbackMode, .soundAndHaptics)
         XCTAssertEqual(settings.eventSource, .coreGraphics)
+        XCTAssertFalse(settings.keepsFeedbackVolumeConsistent)
         XCTAssertFalse(settings.hasCompletedOnboarding)
         XCTAssertTrue(settings.excludedBundleIdentifiers.isEmpty)
     }
@@ -68,10 +69,21 @@ final class SettingsStoreTests: XCTestCase {
         expected.isEnabled = true
         expected.feedbackMode = .hapticsOnly
         expected.selectedSound = .orbit
+        expected.keepsFeedbackVolumeConsistent = true
         expected.excludedBundleIdentifiers = ["com.example.Editor"]
         store.save(expected)
         XCTAssertEqual(store.load(), expected)
         XCTAssertEqual(store.reset(), .defaults)
         XCTAssertEqual(store.load(), .defaults)
+    }
+
+    func testVolumeConsistencySettingPersists() {
+        let store = SettingsStore(defaults: defaults)
+        var settings = SettingsSnapshot.defaults
+        settings.keepsFeedbackVolumeConsistent = true
+
+        store.save(settings)
+
+        XCTAssertTrue(store.load().keepsFeedbackVolumeConsistent)
     }
 }
