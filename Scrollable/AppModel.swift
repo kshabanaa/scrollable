@@ -33,6 +33,14 @@ final class AppModel: ObservableObject {
     @Published var isEnabled: Bool { didSet { settingsDidChange() } }
     @Published var feedbackMode: FeedbackMode { didSet { settingsDidChange() } }
     @Published var volume: Double { didSet { settingsDidChange() } }
+    @Published var keepsFeedbackVolumeConsistent: Bool {
+        didSet {
+            soundEngine.setVolumeConsistencyEnabled(
+                keepsFeedbackVolumeConsistent
+            )
+            settingsDidChange()
+        }
+    }
     @Published var density: Double { didSet { settingsDidChange() } }
     @Published var selectedSound: SoundProfile { didSet { settingsDidChange() } }
     @Published private(set) var pauseUntil: Date?
@@ -83,6 +91,7 @@ final class AppModel: ObservableObject {
         isEnabled = settings.isEnabled
         feedbackMode = settings.feedbackMode
         volume = settings.volume
+        keepsFeedbackVolumeConsistent = settings.keepsFeedbackVolumeConsistent
         density = settings.density
         selectedSound = settings.selectedSound
         pauseUntil = settings.pauseUntil
@@ -108,6 +117,7 @@ final class AppModel: ObservableObject {
             }
         }
         isLoadingSettings = false
+        soundEngine.setVolumeConsistencyEnabled(keepsFeedbackVolumeConsistent)
         refreshLaunchAtLoginStatus()
         scheduleResume()
     }
@@ -230,7 +240,8 @@ final class AppModel: ObservableObject {
             accepted = soundEngine.play(
                 profile: selectedSound,
                 volume: Float(volume),
-                intensity: 0.72
+                intensity: 0.72,
+                keepsVolumeConsistent: keepsFeedbackVolumeConsistent
             )
         }
         if usesHaptics {
@@ -296,6 +307,7 @@ final class AppModel: ObservableObject {
         isEnabled = settings.isEnabled
         feedbackMode = settings.feedbackMode
         volume = settings.volume
+        keepsFeedbackVolumeConsistent = settings.keepsFeedbackVolumeConsistent
         density = settings.density
         selectedSound = settings.selectedSound
         pauseUntil = settings.pauseUntil
@@ -383,6 +395,7 @@ final class AppModel: ObservableObject {
             isEnabled: isEnabled,
             feedbackMode: feedbackMode,
             volume: volume,
+            keepsFeedbackVolumeConsistent: keepsFeedbackVolumeConsistent,
             density: density,
             selectedSound: selectedSound,
             pauseUntil: pauseUntil,
@@ -405,7 +418,8 @@ final class AppModel: ObservableObject {
             accepted = soundEngine.play(
                 profile: selectedSound,
                 volume: Float(volume),
-                intensity: Float(emission.intensity)
+                intensity: Float(emission.intensity),
+                keepsVolumeConsistent: keepsFeedbackVolumeConsistent
             ) || accepted
         }
         if emission.performsHaptic {

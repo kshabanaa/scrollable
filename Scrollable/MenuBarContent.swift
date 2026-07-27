@@ -47,6 +47,15 @@ struct MenuBarContent: View {
                         valueText: volumeText,
                         accessibilityLabel: "Feedback volume"
                     )
+
+                    Toggle(
+                        "Keep clicks level",
+                        isOn: $model.keepsFeedbackVolumeConsistent
+                    )
+                    .accessibilityHint(
+                        "Keeps Scrollable feedback steady while speaker volume " +
+                        "changes. Muting the Mac still mutes all sound."
+                    )
                 }
 
                 sliderRow(
