@@ -61,109 +61,100 @@ struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color.accentColor.opacity(0.09),
-                    Color.clear,
-                    Color.clear
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
+        VStack(spacing: 0) {
+            Spacer(minLength: 16)
 
-            VStack(spacing: 24) {
-                VStack(spacing: 14) {
-                    Image(systemName: "waveform.path")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 68, height: 68)
-                        .background(
-                            Color.accentColor.opacity(0.12),
-                            in: RoundedRectangle(
-                                cornerRadius: 18,
-                                style: .continuous
-                            )
-                        )
-                        .accessibilityHidden(true)
+            VStack(spacing: 12) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 76, height: 76)
+                    .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
+                    .accessibilityHidden(true)
 
-                    VStack(spacing: 7) {
-                        Text("Make scrolling feel tactile")
-                            .font(.largeTitle.bold())
-                        Text(
-                            "A quiet, native layer of sound and optional " +
-                            "Force Touch feedback for every scroll."
-                        )
-                        .font(.title3)
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
-                    }
-                }
+                Text("Feel every scroll.")
+                    .font(.system(size: 32, weight: .bold, design: .rounded))
 
-                VStack(spacing: 0) {
-                    privacyRow(
-                        symbol: "arrow.up.and.down",
-                        tint: .blue,
-                        title: "Observed",
-                        detail: "Vertical distance, direction, timing, device type, momentum, and whether the item under the pointer moved."
-                    )
-                    Divider().padding(.leading, 46)
-                    privacyRow(
-                        symbol: "eye.slash",
-                        tint: .purple,
-                        title: "Never collected",
-                        detail: "Keystrokes, screen contents, text, URLs, documents, or scroll history."
-                    )
-                    Divider().padding(.leading, 46)
-                    privacyRow(
-                        symbol: "lock.shield",
-                        tint: .green,
-                        title: "Always local",
-                        detail: "No account, analytics, advertising, network requests, or cloud storage."
-                    )
-                }
-                .padding(.horizontal, 16)
-                .background(
-                    .regularMaterial,
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                Text(
+                    "A subtle layer of sound and optional Force Touch " +
+                    "feedback for your Mac."
                 )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.primary.opacity(0.08))
-                }
-
-                Label(
-                    "Input Monitoring observes scroll gestures. Accessibility " +
-                    "checks only roles, geometry, and scroll ranges so feedback " +
-                    "stays quiet on static areas and boundaries. No text or " +
-                    "screen content is read.",
-                    systemImage: "checkmark.shield"
-                )
-                .font(.callout)
+                .font(.title3)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            }
 
-                HStack {
-                    Button("Not Now") {
-                        model.completeOnboardingWithoutEnabling()
-                    }
-                    Spacer()
-                    Button("Enable Scrollable") {
-                        model.completeOnboardingAndEnable()
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .keyboardShortcut(.defaultAction)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("A quick one-time setup")
+                        .font(.headline)
+                    Text(
+                        "Scrollable uses two macOS permissions to know when " +
+                        "feedback belongs and when to stay quiet."
+                    )
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                }
+
+                HStack(alignment: .top, spacing: 14) {
+                    permissionFeature(
+                        symbol: "hand.point.up.left.fill",
+                        tint: .blue,
+                        title: "Input Monitoring",
+                        detail: "Notices vertical scroll motion. It never reads your keystrokes."
+                    )
+                    permissionFeature(
+                        symbol: "rectangle.and.hand.point.up.left",
+                        tint: .indigo,
+                        title: "Accessibility",
+                        detail: "Checks whether the area under your pointer can actually scroll."
+                    )
                 }
             }
-            .padding(34)
-            .frame(maxWidth: 640)
+            .padding(20)
+            .background(
+                Color.primary.opacity(0.045),
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(Color.primary.opacity(0.07))
+            }
+            .padding(.top, 28)
+
+            Label {
+                Text(
+                    "Private by design — no text, keys, URLs, screen content, " +
+                    "history, accounts, analytics, or network requests."
+                )
+            } icon: {
+                Image(systemName: "checkmark.shield.fill")
+                    .foregroundStyle(.green)
+            }
+            .font(.callout)
+            .foregroundStyle(.secondary)
+            .padding(.top, 18)
+
+            Spacer(minLength: 18)
+
+            HStack {
+                Button("Set Up Later") {
+                    model.completeOnboardingWithoutEnabling()
+                }
+                Spacer()
+                Button("Continue") {
+                    model.completeOnboardingAndEnable()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .keyboardShortcut(.defaultAction)
+            }
         }
+        .padding(36)
+        .frame(maxWidth: 620)
     }
 
-    private func privacyRow(
+    private func permissionFeature(
         symbol: String,
         tint: Color,
         title: String,
@@ -173,22 +164,22 @@ struct OnboardingView: View {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 32, height: 32)
+                .frame(width: 34, height: 34)
                 .background(tint.opacity(0.12), in: RoundedRectangle(
-                    cornerRadius: 8,
+                    cornerRadius: 10,
                     style: .continuous
                 ))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline)
+                Text(title).font(.subheadline.weight(.semibold))
                 Text(detail)
-                    .font(.callout)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
